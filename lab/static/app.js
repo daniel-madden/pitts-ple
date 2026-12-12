@@ -55,7 +55,7 @@ function renderSetup(tasks,c,dataset,allowed,models){
  $("#models").replaceChildren(...models.map(m=>new Option(m,m)));$("#models").onchange=()=>{$("#target").href="/api/target/"+$("#models").value;$("#target").hidden=!models.length};$("#models").onchange()
  $('#auth').textContent=dataset
  $('#probe').disabled=!allowed
- $('#why').textContent=allowed?'Sends one tool request to each local gate.':'Set free-local authorization and both keys, then save a self-hosted profile.'
+ $('#why').textContent=allowed?'Sends one tool request to each local gate.':'Set free-local authorization, matching ports and both keys, then save a self-hosted profile.'
  $('#profile').textContent=[c.mode||'offline',c.agent||'No agent',c.judge||'No judge',Object.keys(tasks).length+' public tasks'].join(' · ')
  const list=$('#catalog')
  if(!list.options.length)Object.entries(tasks).forEach(([id,domain],i)=>list.add(new Option(id+' · '+domain,id,false,!i)))

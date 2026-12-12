@@ -80,6 +80,11 @@ def local(config):
     return (
         os.getenv("PITTS_FREE_LOCAL") == "yes"
         and config.get("mode") == "self-hosted"
+        and all(
+            str(config.get(role + "_port"))
+            == os.getenv("PITTS_" + role.upper() + "_PORT", "8090")
+            for role in ("agent", "judge")
+        )
         and all(os.getenv(k) for k in ("MODEL_API_KEY", "JUDGE_API_KEY"))
         and all(config.get(k) for k in ("agent", "judge", "agent_port", "judge_port"))
     )
@@ -220,6 +225,12 @@ def entry(folder, p, c):
         if path.is_symlink():
             raise ValueError
         shutil.copyfile(path, folder / name)
+    if p.harness == "PITTS":
+        engine = source / "pitts" / "engine.py"
+        if engine.resolve() != engine:
+            raise ValueError
+        (folder / "pitts").mkdir()
+        shutil.copyfile(engine, folder / "pitts" / "engine.py")
     spec = yaml.safe_load((folder / "submission.yaml").read_text())
     spec.update(
         model_api="openai-compatible/" + c["agent"],
@@ -276,7 +287,22 @@ def execute(p):
             stderr=subprocess.DEVNULL,
         ) as proc:
             end = time.monotonic() + p.minutes * 60
+            completed = set()
+            last_poll = 0
             while proc.poll() is None:
+                if p.action == "evaluate" and time.monotonic() - last_poll > 3:
+                    last_poll = time.monotonic()
+                    try:
+                        snapshot = read_result(out, p.tasks)
+                    except (ValueError, KeyError, TypeError, OSError):
+                        snapshot = None
+                    if snapshot:
+                        for task, item in snapshot["tasks"].items():
+                            if task not in completed and item["score"] is not None:
+                                completed.add(task)
+                                event(
+                                    f"{task} · {item['kind']} · {item['score']} · {len(completed)}/{len(p.tasks)} measured"
+                                )
                 if stop.wait(0.25) or time.monotonic() > end:
                     event("Stopping process group")
                     os.killpg(proc.pid, signal.SIGINT)

@@ -70,6 +70,7 @@ def status():
         else "Missing or linked"
         for name in [
             "serve.py",
+            "pitts/engine.py",
             "taskbridge.py",
             "submission.yaml",
             "requirements.txt",

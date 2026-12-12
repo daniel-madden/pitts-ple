@@ -1,7 +1,6 @@
 """Task-local verification and bounded candidate selection."""
 
 import json
-import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -135,27 +134,24 @@ def select_best(initial, verify, repair, emit, cancel, limit, deadline):
     return best
 
 
-def cistern(data):
-    def volume(o):
-        v = o["volume"]
-        return type(v) in (float, int) and math.isclose(
-            v, 2 * 1.5 * 0.8 * 1000, rel_tol=1e-9
-        ), f"Observed {v} vs 2 × 1.5 × 0.8 m³ × 1000 L/m³"
+class Checkpoint:
+    """Track a single model-declared JSON object. Never assume semantic correctness."""
 
-    return inspect_json(
-        data,
-        {
-            Requirement("units", "Storage unit", "brief", "symbol", "L"): lambda o: (
-                o["unit"] == "L",
-                o["unit"],
-            ),
+    def __init__(self, path, fields, source):
+        self.path = path
+        self.best = None
+        self.checks = {
             Requirement(
-                "volume",
-                "Rectangular cistern capacity",
-                "brief",
-                "geometry",
-                "Length × width × depth in litres",
-                Kind.physical,
-            ): volume,
-        },
-    )
+                "field:" + name, "Required key", source, "membership", name
+            ): lambda obj, k=name: (k in obj, "present" if k in obj else "absent")
+            for name in fields
+        }
+
+    def inspect(self, data):
+        candidate = inspect_json(data, self.checks)
+        if self.best is None or set(candidate.failures) < set(self.best.failures):
+            self.best = candidate
+        return candidate
+
+    def regression(self, current):
+        return self.best if set(self.best.failures) < set(current.failures) else None

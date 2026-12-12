@@ -6,7 +6,8 @@ from dataclasses import asdict
 
 from fastapi import HTTPException
 
-from pitts.engine import cistern, select_best
+from lab.fixture import cistern
+from pitts.engine import select_best
 
 from . import storage as s
 from .environment import command

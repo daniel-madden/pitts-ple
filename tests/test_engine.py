@@ -1,7 +1,8 @@
 import time
 
 from lab import jobs, storage
-from pitts.engine import Status, cistern, select_best
+from lab.fixture import cistern
+from pitts.engine import Status, select_best
 
 GOOD = b'{"unit":"L","volume":2400}'
 BAD = b'{"unit":"L","volume":24}'
