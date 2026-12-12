@@ -142,7 +142,7 @@ def probe():
     return "Both local endpoints returned the requested tool call."
 
 
-class Plan(BaseModel):
+class Plan(BaseModel, extra="forbid"):
     action: Literal["validate", "artifacts", "check", "evaluate", "regrade"] = (
         "evaluate"
     )
@@ -246,7 +246,13 @@ def execute(p):
     c = s.settings()
     ref = uuid.uuid4().hex
     root = s.PLE / "runs"
-    if root.is_symlink():
+    if root.is_symlink() or (
+        p.action == "regrade"
+        and (
+            (root / p.previous).is_symlink()
+            or (root / p.previous / "results.json").is_symlink()
+        )
+    ):
         raise HTTPException(409, "Unsafe run directory")
     folder = root / (ref + "-entry")
     out = root / ref
@@ -318,6 +324,10 @@ def execute(p):
                 result["measurement"] = read_result(
                     root / result["ref"], catalog()["tasks"]
                 )
+                if p.action == "evaluate" and set(
+                    result["measurement"]["tasks"]
+                ) != set(p.tasks):
+                    raise ValueError("cohort mismatch")
             return result
 
     return jobs.start(

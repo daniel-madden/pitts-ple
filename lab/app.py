@@ -26,6 +26,15 @@ async def local(request: Request, call_next):
         != str(request.base_url).rstrip("/")
     ):
         return JSONResponse({"detail": "Local requests only"}, 403)
+    if request.method == "POST":
+        length = request.headers.get("content-length", "")
+        if (
+            not length.isdecimal()
+            or len(length) > 5
+            or int(length) > 65536
+            or "transfer-encoding" in request.headers
+        ):
+            return JSONResponse({"detail": "Request too large or unbounded"}, 413)
     response = await call_next(request)
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; frame-ancestors 'none'; object-src 'none'"
@@ -55,7 +64,7 @@ def status():
     }
 
 
-class Settings(BaseModel):
+class Settings(BaseModel, extra="forbid"):
     mode: Literal["offline", "self-hosted", "personal", "sponsored"] = "offline"
     agent_port: int = Field(8090, ge=1024, le=65535)
     judge_port: int = Field(8090, ge=1024, le=65535)

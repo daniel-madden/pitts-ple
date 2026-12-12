@@ -44,12 +44,26 @@ def read_result(folder, known):
             raise ValueError
         return value
 
+    if (
+        not isinstance(doc, dict)
+        or type(doc.get("complete")) is not bool
+        or not isinstance(doc.get("tasks"), list)
+    ):
+        raise ValueError
     rows = {}
     for item in doc["tasks"]:
+        if not isinstance(item, dict) or type(item.get("measured")) is not bool:
+            raise ValueError
         key = item["id"]
         if key not in known or key in rows:
             raise ValueError
-        tokens = item.get("tokens") or {}
+        tokens = item.get("tokens")
+        if tokens is None:
+            tokens = {}
+        if not isinstance(tokens, dict) or any(
+            type(v) is not int or v < 0 for v in tokens.values()
+        ):
+            raise ValueError
         rows[key] = {
             "score": score(item["score"]) if item["measured"] is True else None,
             "kind": label(item["kind"]),
@@ -64,6 +78,14 @@ def read_result(folder, known):
     complete = doc["complete"] is True and all(
         t["score"] is not None for t in rows.values()
     )
+    if (
+        complete
+        and abs(
+            score(doc["score"]) - sum(t["score"] for t in rows.values()) / len(rows)
+        )
+        > 1.01e-6
+    ):
+        raise ValueError("inconsistent mean")
     return {
         "tasks": rows,
         "score": score(doc["score"]) if complete else None,

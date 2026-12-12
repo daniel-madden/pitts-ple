@@ -1,0 +1,4 @@
+# Authority boundaries
+Only trusted checkouts should be run. The service binds loopback and uses host validation, a local custom header, same-origin checks, CSP and a 64 KiB request limit. Tests use temporary SQLite files, synthetic keys, allowlisted local models and no billable network. Credential presence and browser-supplied prices do not authorize spending. The probe does not follow redirects. A local proxy still requires human confirmation of its upstream.
+
+test_security verifies denied origins, hosts, malformed choices, budgets, canary suppression, namespace containment, gateway scoping and denied scripted actions. A hostile document reaches the fake gateway. Unrelated file and shell operations are rejected by the synthetic environment. This demonstrates a boundary, not real-model resistance or a general sandbox. Never target real systems. The heuristic Git scan is not a guarantee.
