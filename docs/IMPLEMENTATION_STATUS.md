@@ -23,3 +23,4 @@ VVQL baseline and original gaps are recorded in TEST_TRACEABILITY.md. New test d
 
 VVQL foundation — 21 tests passed after correcting reviewed-as-resolved evidence, stale or duplicate ledgers, and ambiguous/nonfinite JSON. For identical obligations prefer a strict subset of failed hard conditions before considering soft failures. Preserve ties and incomparable alternatives by retaining the original. This policy makes no continuous-objective optimality claim.
 VVQL simulator passed WebSocket, scripted HTTP, actual MCP bridge, JSON regression and cancellation checks. SDK retries disabled to avoid multiplying the five application backoffs.
+PEQB version 1 — 17 scripted families executed through the bridge and separate oracle controls exercised across three seeds per family.
