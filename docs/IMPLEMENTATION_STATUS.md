@@ -2,7 +2,7 @@
 
 ## Implemented and tested
 - Linux install, one-command FastAPI startup, host checks, SQLite history and local browser mutation guards.
-- Chromium smoke test with temporary storage across six views, including configuration, blocked preflight, task discovery, demo cancellation, refresh during correction, evidence notes and kit validation.
+- Chromium journeys with temporary storage across seven views, including configuration, blocked preflight, task discovery, demo cancellation, refresh during correction, evidence notes and kit validation.
 - Pinned official configuration validation for minimal and PITTS. Official artifact review refused the missing folder (0/29). No benchmark scores.
 - Offline tests for candidate identity, verification, bounded correction, actual byte preservation, malformed responses, protocol completion and cancellation using Google's taskbridge with a mock model, authorization denial, result parsing fixtures and Pareto ties.
 
@@ -12,11 +12,11 @@
 
 ## Not implemented
 - Metered inference from Lab. Personal and sponsored profiles are descriptive for CLI use only. The application enforces zero spend. No automatic billing estimates, cost plot without pricing evidence, complete writeup or cover generation.
-- General engineering verification and automatic preservation across arbitrary deliverables. Core checks one declared JSON object. The synthetic fixture alone tests numerical geometry and unit repair. No staged E1–E6 ablation suite.
+- General engineering verification and automatic preservation across arbitrary deliverables. Core checks one declared JSON object or a linked JSON and CSV pair. PEQB uses independent synthetic balance checks. No staged E1–E6 ablation suite.
 - Detailed provider telemetry, automatic discovery of active container stages, guaranteed Docker cleanup after crashes, and automatic submission.
 
 ## External blockers
-- Docker responded. Harbor 0.20.0 with websockets installed under /workspace/bin. No authorized agent/judge gates or gated dataset token available. No real evaluation, paid inference or sponsored runtime check performed. No official artifacts generated.
+- Docker responded. Harbor 0.20.0 with websockets installed under /workspace/bin. No authorized agent/judge gates or gated dataset token available. No real evaluation, paid inference or successful sponsored runtime check performed. No official artifacts generated.
 - Recheck unavailable competition web sources before submission. See COMPETITION_REQUIREMENTS.md.
 
 VVQL baseline and original gaps are recorded in TEST_TRACEABILITY.md. New test dependencies are confined to the development group.
@@ -28,3 +28,6 @@ VVQL resilience — 18 targeted security and resilience tests passed. Docker pro
 VVQL Test Lab added alongside all six views. Isolated runner, browser replay and cancellation, coverage reporting and 14 targeted mutants tested locally.
 Official integration checks — 99 qualification cases passed. In-memory artifact inventory controls passed against pinned kit.artifacts.review. Real kit check halted at model settings. Docker builder failed at dependency download, curl exit 22.
 Added optional task-local JSON/CSV preservation and hash checks, partial restore fault tests, and a matched scripted repair intervention. This supersedes the original single-file limit only for the specified pair.
+
+## VVQL qualification
+The optional extended profile covers all registered test modules including Chromium. The short stress profile sampled 25 repeated sessions. Changes to the CI matrix separate offline, browser and official verification. See QUALIFICATION.md for measured coverage and open risks.

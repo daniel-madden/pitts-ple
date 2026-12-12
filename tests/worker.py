@@ -86,6 +86,8 @@ def measure():
 
 def summary(c):
     c.stop()
+    for file in ["serve.py", "taskbridge.py"]:
+        c.get_data().touch_file(str(Path(file).resolve()))
     c.save()
     c.json_report(outfile="coverage.json")
     c.html_report(directory="htmlcov")
@@ -154,6 +156,12 @@ def main():
         "pytest": pytest.__version__,
         "results": results,
         "scope": "VVQL internal only",
+        "limitations": [
+            "No official runtime or grading",
+            "Scripted endpoints only",
+            "No provider billing",
+        ],
+        "official": "Not executed by this worker",
     }
     if data["suite"] == "scenario":
         code = scenario(data)
@@ -169,6 +177,30 @@ def main():
             ["-q", "--tb=short", "--junitxml=junit.xml", *targets], plugins=[plugin]
         )
         report["coverage"] = summary(cov)
+    facets = {
+        "Q1 unit": {"engine", "research"},
+        "Q2 integration": {"lab", "integration"},
+        "Q3 internal simulation": {"simulation", "protocol", "contract", "engineering"},
+        "Q4 adversarial": {"security", "resilience"},
+    }
+    report["qualification"] = {}
+    for name, required in facets.items():
+        selected = [r for r in results if r.get("suite") in required]
+        covered = {r["suite"] for r in selected}
+        if any(r["status"] == "failed" for r in selected):
+            state = "failed"
+        elif (
+            data["cases"]
+            or covered != required
+            or code
+            or not all(r["status"] == "passed" for r in selected)
+        ):
+            state = "not established"
+        else:
+            state = "tested scope passed"
+        report["qualification"][name] = state
+    if Path("soak.json").exists():
+        report["fd_rss_kib_seconds"] = json.loads(Path("soak.json").read_text())
     usage = resource.getrusage(resource.RUSAGE_SELF)
     report["resources"] = {
         "worker_peak_kib": usage.ru_maxrss,

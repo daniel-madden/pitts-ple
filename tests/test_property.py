@@ -68,3 +68,13 @@ def test_pareto(points):
 )
 def test_ambiguous(payload):
     assert "format" in Checkpoint("/a.json", ["a"], "brief").inspect(payload).failures
+
+
+def test_incomplete_evidence():
+    a = candidate(b"a", Status.verified, Status.verified)
+    with pytest.raises(ValueError):
+        replace(a.ledger[0], evidence="")
+    with pytest.raises(TypeError):
+        replace(a.ledger[0], status="claimed")
+    b = replace(a, ledger=(replace(a.ledger[0], kind=Kind.unresolved),))
+    assert b.failures and not a.better_than(b)

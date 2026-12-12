@@ -94,3 +94,27 @@ def test_result_faults(tmp_path, field, value):
     (tmp_path / "results.json").write_text(json.dumps(doc))
     with pytest.raises(ValueError):
         read_result(tmp_path, ["a"])
+
+
+def test_repeat_sessions():
+    import os
+    from pathlib import Path
+
+    n = int(os.environ.get("VV_REPEATS", "3"))
+    with harness({str(i): [[write(str(i))], "done"] for i in range(n)}) as server:
+        samples = []
+        proc = Path("/proc") / str(server.pid)
+        for i in range(n):
+            r = session(server, str(i))
+            assert r["files"] == {OUTPUT: str(i).encode()} and r["calls"] == 2
+            samples.append(
+                (
+                    len(list((proc / "fd").iterdir())),
+                    int((proc / "status").read_text().split("VmRSS:")[1].split()[0]),
+                    r["seconds"],
+                )
+            )
+        assert samples[-1][0] <= samples[0][0] + 4
+        if os.getenv("VV_REPEATS"):
+            Path("soak.json").write_text(json.dumps(samples))
+    assert not proc.exists()

@@ -180,3 +180,68 @@ def test_restore_failure():
             await pair.restore(session)
 
     asyncio.run(run())
+
+
+def test_context_and_cache(harness, monkeypatch):
+    text = "required mm" + "-" * 40000 + "source: rev B"
+    clipped = harness.clip(text)
+    assert (
+        clipped.startswith("required mm")
+        and clipped.endswith("rev B")
+        and "cut" in clipped
+    )
+    monkeypatch.setattr(harness, "CACHE_MARK", True)
+    turns = [{"role": "system", "content": "m"}, {"role": "assistant", "content": None}]
+    marked = harness.marked(turns)
+    assert (
+        marked[0]["content"][0]["text"] == "m"
+        and marked[1]["cache_control"]["type"] == "ephemeral"
+    )
+    assert turns[0]["content"] == "m" and "cache_control" not in turns[1]
+
+
+def test_conversation_edges(harness, monkeypatch):
+    async def run():
+        session = taskbridge.Session(None, {"instruction": "fixture"})
+        session.cancelled.set()
+        assert await harness.solve(session) == ""
+        session.cancelled.clear()
+        session.time_left = lambda: 1
+        create = AsyncMock(side_effect=asyncio.TimeoutError)
+        monkeypatch.setattr(harness.client.chat.completions, "create", create)
+        assert await harness.solve(session) == ""
+        assert (
+            create.call_count == 1 and create.call_args.kwargs["tool_choice"] == "none"
+        )
+        msg = SimpleNamespace(content="", tool_calls=[], model_dump=lambda **kw: {})
+        create = AsyncMock(
+            return_value=SimpleNamespace(
+                choices=[SimpleNamespace(message=msg, finish_reason="stop")]
+            )
+        )
+        monkeypatch.setattr(harness.client.chat.completions, "create", create)
+        session.time_left = lambda: None
+        assert await harness.solve(session) == ""
+        assert create.call_count == harness.MAX_NUDGES + 1
+
+    asyncio.run(run())
+
+
+def test_pair_guards():
+    from pitts.engine import LinkedSnapshot
+
+    for bad in ("../a.json", "/app/../a.json", "/app/a.csv"):
+        with pytest.raises(ValueError):
+            LinkedSnapshot(bad, "/app/summary.csv", ["cost"])
+    with pytest.raises(ValueError):
+        LinkedSnapshot("/app/cost.json", "/app/s.csv", [])
+    pair = LinkedSnapshot("/app/cost.json", "/app/s.csv", ["cost"])
+    for data in [
+        (b"x", b""),
+        (b'{"cost":4}', b"cost,cost\n4,5"),
+        (b"{}", b"cost\n3"),
+        (b"{}", b"x" * 2000001),
+    ]:
+        assert not pair.consistent(data)
+    with pytest.raises(ValueError):
+        asyncio.run(pair.restore(None))

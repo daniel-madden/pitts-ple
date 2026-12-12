@@ -46,6 +46,7 @@ $('#vvForm').onsubmit=e=>{
 function vvEntry(row,previous){
  const node=el('details','')
  node.append(el('summary',row.kind+' · '+row.state+' · '+new Date(1000*row.started).toLocaleString()+' · '+row.commit.slice(0,8)))
+ if(row.qualification)node.append(el('pre',Object.entries(row.qualification).map(([k,v])=>k+' · '+v).join('\n')))
  const failed=r=>(r?.results||[]).filter(x=>['failed','survived','invalid','timed out'].includes(x.status)).map(x=>x.id)
  const ids=failed(row)
  if(previous){
@@ -74,7 +75,7 @@ async function refreshVV(){
   if(!vvInventory)initVV(await api('vv/inventory'))
   const rows=await api('vv/history'),last=rows[0],active=rows.find(r=>r.state==='running')
   const counts=last?.counts||{}
-  grid('#vvSummary',{'Collected tests':vvInventory.cases.length,'Latest run':last?.state||'No runs','Passed / failed':(counts.passed||0)+' / '+(counts.failed||0),'Skipped / blocked':(counts.skipped||0)+' / '+(counts.blocked||0),'Latest coverage':percent(rows.find(r=>r.coverage)?.coverage),'Mutation outcomes':JSON.stringify(rows.find(r=>r.config.suite==='mutation')?.counts||'Unmeasured'),'Official runtime':'Unverified'})
+  grid('#vvSummary',{'Collected tests':vvInventory.cases.length,'Executed':last?.results?.length??'No report','Interrupted':rows.filter(r=>['interrupted','cancelled'].includes(r.state)).length,'Latest run':last?.state||'No runs','Passed / failed':(counts.passed||0)+' / '+(counts.failed||0),'Skipped / blocked':(counts.skipped||0)+' / '+(counts.blocked||0),'Latest coverage':percent(rows.find(r=>r.coverage)?.coverage),'Mutation outcomes':JSON.stringify(rows.find(r=>r.config.suite==='mutation')?.counts||'Unmeasured'),'Official runtime':'Unverified'})
   $('#vvStart').disabled=busy||!!active
   $('#vvStop').disabled=!active
   $('#vvStop').onclick=async()=>{await api('cancel/'+active.id,{});await refreshVV()}

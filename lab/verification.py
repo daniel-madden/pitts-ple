@@ -41,6 +41,7 @@ PRESETS = {
     "qualification": list(SUITES),
     "stress": ["resilience", "stateful", "simulation"],
     **{k: [k] for k in SUITES},
+    "soak": ["resilience"],
     "scenario": [],
     "mutation": [],
 }
@@ -155,6 +156,8 @@ def validate(sel):
         or sel.fault not in FAULTS
     ):
         raise HTTPException(422, "Unknown selection")
+    if len(set(sel.cases)) != len(sel.cases):
+        raise HTTPException(422, "Duplicate test identifiers")
     if sel.cases and (
         sel.suite in ("scenario", "mutation") or not set(sel.cases) <= set(inventory())
     ):
@@ -171,6 +174,8 @@ def run(sel, stop, event, export=None):
         folder = Path(tmp)
         env = sandbox(folder)
         env["VV_VARIANTS"] = str(PROFILE.get(sel.suite, 3))
+        if sel.suite in ("stress", "soak"):
+            env["VV_REPEATS"] = str(25 if sel.suite == "stress" else 100)
         (folder / "selection.json").write_text(json.dumps(payload))
         feed = folder / "progress"
         feed.touch()
@@ -291,6 +296,7 @@ def main():
     start_time = time.time()
     dest = s.HOME / "reports" / sel.suite
     validate(sel)
+    dest.mkdir(exist_ok=True, parents=True)
     report = run(sel, threading.Event(), lambda x: print(x, flush=True), dest)
     row = {
         **report,

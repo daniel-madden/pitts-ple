@@ -8,6 +8,10 @@ An experimental, verification-driven autonomous engineering agent and research w
 
 On Linux with Git, Python 3.12+ and uv, run `./scripts/setup.sh` then `./scripts/start.sh`. Open http://127.0.0.1:8765. See [local setup](docs/LOCAL_SETUP.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
+## Verification Lab
+
+Open **Test Lab** for VVQL. Run Quick smoke or select a reproducible PEQB scenario. Use `./scripts/test.sh` for the credential-free offline suite. See [Testing](docs/TESTING.md), [Qualification](docs/QUALIFICATION.md) and [Traceability](docs/TEST_TRACEABILITY.md). Internal results are separate from PLE measurements.
+
 ## Overview
 
 PITTS investigates whether artificial intelligence systems can perform complex engineering tasks more reliably through explicit architectural controls rather than improvements to the underlying foundation model alone.

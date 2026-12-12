@@ -13,3 +13,6 @@ For independently authorized CLI setups only, consult docs/models.md and eval/RE
 
 ## Submission review
 Run configuration and artifacts checks in Submission. Review the results for the clean commit. They are separate from runtime validation. After genuine development runs, follow upstream docs/artifacts.md to collect official exports without editing manifests. Preserve actual agent and judge provenance. Download a proposed sponsored submission.yaml from Submission, review and apply the model change only as permitted, then repeat the official checks. Inspect secrets manually. Prepare the Kaggle writeup and figures separately. Only the researcher publishes or submits.
+
+## VVQL
+Run ./scripts/test.sh after setup. For browser tests install Chromium or run .venv/bin/playwright install chromium. Test Lab is the seventh tab. It remains usable without an upstream checkout. The optional Docker resource probe is CLI-only. See TESTING.md. For the in-memory artifact contract after upstream setup, use ../ple/.venv/bin/python scripts/artifact_contract.py with PLE_ROOT pointing to that checkout.
