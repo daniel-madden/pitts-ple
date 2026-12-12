@@ -8,14 +8,14 @@
 <label>Agent port<input type="number" name="agent_port" value="8090"></label><label>Judge port<input type="number" name="judge_port" value="8090"></label><label>Agent identifier<input name="agent"></label><label>Judge identifier<input name="judge"></label><button>Save settings</button></form><button id="probe" disabled>Probe local tools</button> <span id="why"></span><h2>Budget</h2>Paid inference disabled · $0.000</section>
 <section id="tasks"><h2>Offline · synthetic cistern</h2>Mocked responses · no benchmark score or API usage.<p><label>Repair limit<input id="limit" type="number" min="0" max="5" value="2"></label> <button id="demo">Run demonstration</button> <button id="cancel" disabled>Cancel active job</button></p><pre id="live"></pre>
 <h2>Official evaluator</h2><p id="profile"></p><form id="plan">
-<label>Operation<select name="action"><option>evaluate</option><option>check</option><option>regrade</option><option>validate</option><option>artifacts</option></select></label>
+<label>Operation<select name="action"><option>evaluate</option><option>check</option><option>build</option><option>regrade</option><option>validate</option><option>artifacts</option></select></label>
 <label>Harness<select name="harness"><option>PITTS</option><option>minimal</option></select></label>
 <label>Parallel tasks<input name="parallel" type="number" min="1" max="29" value="1"></label>
 <label>Timeout · minutes<input name="minutes" type="number" min="1" max="1440" value="360"></label>
 <p><label>Development cohort · Ctrl or Cmd to select multiple<select multiple size="6" name="tasks" id="catalog"></select></label></p>
 <label>Regrade run reference<input name="previous"></label>
 <label>Export to separate run entry<input type="checkbox" name="export"></label>
-<label>Kit cancellation test<input type="checkbox" name="cancel_test"></label>
+<label>Force rebuild<input type="checkbox" name="rebuild"></label><label>Skip smoke (partial check)<input type="checkbox" name="no_smoke"></label><label>Kit cancellation test<input type="checkbox" name="cancel_test"></label>
 <p>Validation and artifact review always inspect the current PITTS checkout. One evaluation per selected task. Estimated provider charge for verified local gates $0. Billing unknown.</p>
 <button>Run preflight</button></form><pre id="preview"></pre><button id="execute" disabled>Execute reviewed command</button></section><section id="results"><h2>Matched evaluations</h2><select aria-label="Comparable cohort" id="group"></select> <select id="metric" aria-label="Metric"><option>scores</option><option>tasks</option><option>seconds</option><option>tokens</option><option>failures</option></select>
 <p id="cost"></p><img hidden alt="Matched evaluation chart" id="chart"><p><a hidden id="svg" download="figure.svg">Download SVG</a></p><h2>Run history</h2><div id="history"></div></section><section id="research"><h2>Evidence notebook</h2><form id="notes"><label>Writeup category<select name="category" id="rubric"></select></label>

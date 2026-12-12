@@ -26,3 +26,4 @@ VVQL simulator passed WebSocket, scripted HTTP, actual MCP bridge, JSON regressi
 PEQB version 1 — 17 scripted families executed through the bridge and separate oracle controls exercised across three seeds per family.
 VVQL resilience — 18 targeted security and resilience tests passed. Docker probe confirmed read-only root, writable tmpfs, completion and cancellation. CPU, memory and PID ceiling enforcement remains unverified.
 VVQL Test Lab added alongside all six views. Isolated runner, browser replay and cancellation, coverage reporting and 14 targeted mutants tested locally.
+Official integration checks — 99 qualification cases passed. In-memory artifact inventory controls passed against pinned kit.artifacts.review. Real kit check halted at model settings. Docker builder failed at dependency download, curl exit 22.

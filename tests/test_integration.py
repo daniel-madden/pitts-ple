@@ -170,3 +170,145 @@ def test_artifact_limit(tmp_path):
         assert "Over" not in inventory(tmp_path)
         f.truncate(512 * 1024**2 + 1)
         assert "Over" in inventory(tmp_path)
+
+
+def test_stage_contract(monkeypatch):
+    from lab.evaluation import stage_summary
+
+    monkeypatch.setattr(ev, "catalog", lambda: {"tasks": {"task": "mechanical"}})
+    monkeypatch.setattr(ev.env, "inspect", lambda: {"Docker": "ok", "Harbor": "0.20.0"})
+    args, _ = ev.plan(ev.Plan(action="build", rebuild=True))
+    assert "--work" in args and "--rebuild" in args
+    args, _ = ev.plan(ev.Plan(action="check", no_smoke=True, rebuild=True))
+    assert "--no-smoke" in args
+    summary = stage_summary(
+        {
+            "stages": [
+                {"name": "model", "status": "warn", "detail": "private"},
+                {"name": "smoke", "status": "skip"},
+            ],
+            "unready": "own-model",
+            "ready": False,
+        }
+    )
+    assert "private" not in str(summary) and not summary["ready"] and summary["unready"]
+
+
+def test_entry(tmp_path):
+    import yaml
+
+    folder = tmp_path / "entry"
+    ev.entry(folder, ev.Plan(), {"agent": "synthetic"})
+    assert {p.name for p in folder.iterdir()} == {
+        "requirements.txt",
+        "taskbridge.py",
+        "serve.py",
+        "submission.yaml",
+        "pitts",
+    }
+    assert (
+        yaml.safe_load((folder / "submission.yaml").read_text())["model_api"]
+        == "openai-compatible/synthetic"
+    )
+    assert (folder / "pitts/engine.py").read_bytes() == (
+        storage.ROOT / "pitts/engine.py"
+    ).read_bytes()
+
+
+def test_cancel_process(tmp_path, monkeypatch):
+    import sys
+
+    client(tmp_path, monkeypatch)
+    monkeypatch.setattr(storage, "PLE", tmp_path)
+    marker = tmp_path / "alive"
+    monkeypatch.setattr(
+        ev,
+        "plan",
+        lambda p: (
+            [
+                sys.executable,
+                "-c",
+                "import pathlib,time; pathlib.Path('alive').touch(); time.sleep(60)",
+            ],
+            [],
+        ),
+    )
+    key = ev.execute(ev.Plan(action="validate"))
+    for _ in range(150):
+        if marker.exists():
+            break
+        time.sleep(0.02)
+    assert marker.exists()
+    jobs.cancel(key)
+    for _ in range(200):
+        if key not in jobs.active:
+            break
+        time.sleep(0.02)
+    assert storage.records("run")[0]["state"] == "cancelled" and key not in jobs.active
+
+
+def test_local_probe(tmp_path, monkeypatch):
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Gate(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            self.server.seen.append(req["model"])
+            self.send_response(self.server.code)
+            self.send_header("Location", "https://invalid.example")
+            self.end_headers()
+            self.wfile.write(
+                json.dumps(
+                    {
+                        "choices": [
+                            {
+                                "message": {
+                                    "tool_calls": [
+                                        {
+                                            "function": {
+                                                "name": "confirm",
+                                                "arguments": '{"value":17}',
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ).encode()
+            )
+
+    c = client(tmp_path, monkeypatch)
+    with ThreadingHTTPServer(("127.0.0.1", 0), Gate) as server:
+        server.seen = []
+        server.code = 200
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            for key in ["PITTS_AGENT_PORT", "PITTS_JUDGE_PORT"]:
+                monkeypatch.setenv(key, str(server.server_port))
+            for key in ["MODEL_API_KEY", "JUDGE_API_KEY", "PITTS_FREE_LOCAL"]:
+                monkeypatch.setenv(key, "yes")
+            assert c.post(
+                "/api/settings",
+                json={
+                    "mode": "self-hosted",
+                    "agent": "a",
+                    "judge": "j",
+                    "agent_port": server.server_port,
+                    "judge_port": server.server_port,
+                },
+            ).is_success
+            assert c.post("/api/probe", json={}).is_success
+            assert server.seen == ["a", "j"]
+            server.code = 302
+            assert (
+                c.post("/api/probe", json={}).status_code == 400 and ev.probed is None
+            )
+        finally:
+            server.shutdown()

@@ -74,3 +74,81 @@ def test_checkpoint():
     original = b'{"length":1}'
     c.inspect(original)
     assert c.regression(c.inspect(b"{}")).data == original
+
+
+def test_retry_budget(harness, monkeypatch):
+    from unittest.mock import Mock
+
+    async def run():
+        session = Mock(log=AsyncMock(), time_left=lambda: 600)
+        sleep = AsyncMock()
+        monkeypatch.setattr(harness.asyncio, "sleep", sleep)
+        waits = iter(harness.RETRY_WAITS)
+        assert not await harness.recover(
+            session, [], SimpleNamespace(status_code=401), iter([1]), 240
+        )
+        for wait in harness.RETRY_WAITS:
+            assert await harness.recover(
+                session, [], SimpleNamespace(status_code=429), waits, 240
+            )
+            sleep.assert_awaited_with(wait)
+        assert not await harness.recover(
+            session, [], SimpleNamespace(status_code=503), waits, 240
+        )
+        session.time_left = lambda: 210
+        assert not await harness.recover(
+            session, [], SimpleNamespace(status_code=503), iter([1]), 240
+        )
+        messages = [
+            {"role": "user", "content": "mandatory 2 mm per A"},
+            {"role": "tool", "content": "x" * 4000},
+        ]
+        assert await harness.shorten(session, messages)
+        assert (
+            messages[0]["content"] == "mandatory 2 mm per A"
+            and "cut" in messages[1]["content"]
+        )
+        assert not await harness.shorten(session, messages)
+
+    asyncio.run(run())
+
+
+def test_tools(harness):
+    class Session:
+        checkpoint = None
+
+        def __init__(self):
+            self.clients = {}
+
+        async def exec(self, command):
+            return {"output": "pwd", "exit_code": 0}
+
+        async def read_file(self, path):
+            return b'{"value":2}'
+
+        async def write_file(self, path, content):
+            return len(content)
+
+    async def run():
+        session = Session()
+
+        async def call(name, **args):
+            return await harness.run_tool(
+                session, {"name": name, "arguments": json.dumps(args)}
+            )
+
+        assert "pwd" in await call("bash", command="pwd")
+        assert "value" in await call("read_file", path="/app/x")
+        assert "wrote" in await call("write_file", path="/app/a", content="x")
+        assert "error" in await call("unexpected")
+        assert "error" in await call("task_mcp", server="absent")
+        for path in ("relative", "/app/../b.json", "/app/a.txt"):
+            assert "error" in await call("checkpoint_json", path=path)
+        assert "[]" in await call(
+            "checkpoint_json", path="/app/a.json", fields="value", source="brief"
+        )
+        assert "error" in await call(
+            "checkpoint_json", path="/app/b.json", fields="value", source="brief"
+        )
+
+    asyncio.run(run())
