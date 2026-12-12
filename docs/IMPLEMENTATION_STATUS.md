@@ -27,3 +27,4 @@ PEQB version 1 — 17 scripted families executed through the bridge and separate
 VVQL resilience — 18 targeted security and resilience tests passed. Docker probe confirmed read-only root, writable tmpfs, completion and cancellation. CPU, memory and PID ceiling enforcement remains unverified.
 VVQL Test Lab added alongside all six views. Isolated runner, browser replay and cancellation, coverage reporting and 14 targeted mutants tested locally.
 Official integration checks — 99 qualification cases passed. In-memory artifact inventory controls passed against pinned kit.artifacts.review. Real kit check halted at model settings. Docker builder failed at dependency download, curl exit 22.
+Added optional task-local JSON/CSV preservation and hash checks, partial restore fault tests, and a matched scripted repair intervention. This supersedes the original single-file limit only for the specified pair.

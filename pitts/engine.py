@@ -216,3 +216,64 @@ class Checkpoint:
 
     def regression(self, current):
         return self.best if self.best and self.best.better_than(current) else None
+
+
+class LinkedSnapshot:
+    """A task-local JSON/one-row CSV pair sharing explicitly named scalar fields."""
+
+    def __init__(self, primary, summary, fields):
+        from pathlib import PurePosixPath
+
+        for path, suffix in [(primary, ".json"), (summary, ".csv")]:
+            p = PurePosixPath(path)
+            if not p.is_absolute() or ".." in p.parts or p.suffix != suffix:
+                raise ValueError("Invalid deliverable path")
+        if (
+            not fields
+            or len(set(fields)) != len(fields)
+            or any(not x.strip() for x in fields)
+        ):
+            raise ValueError("Missing or duplicate shared fields")
+        self.paths = (primary, summary)
+        self.fields = tuple(fields)
+        self.snapshot = None
+
+    def consistent(self, data):
+        import csv
+        import io
+
+        try:
+            raw, report = data
+            if len(raw) + len(report) > 2_000_000 or inspect_json(raw, {}).failures:
+                return False
+            obj = json.loads(raw)
+            header, row = csv.reader(io.StringIO(report.decode("utf8")), strict=True)
+            if len(set(header)) != len(header) or len(header) != len(row):
+                return False
+            values = dict(zip(header, row, strict=True))
+            return all(
+                type(obj[k]) in (str, float, int) and str(obj[k]) == values[k]
+                for k in self.fields
+            )
+        except (ValueError, KeyError, csv.Error, TypeError, RecursionError):
+            return False
+
+    async def read(self, session):
+        return tuple([await session.read_file(path) for path in self.paths])
+
+    async def capture(self, session):
+        data = await self.read(session)
+        if not self.consistent(data):
+            return False
+        self.snapshot = data
+        return True
+
+    async def restore(self, session):
+        if self.snapshot is None:
+            raise ValueError("No consistent snapshot")
+        for path, data in zip(self.paths, self.snapshot, strict=True):
+            if session.cancelled.is_set():
+                raise InterruptedError
+            await session.write_file(path, data)
+        if await self.read(session) != self.snapshot:
+            raise OSError("Incomplete restore")

@@ -104,6 +104,16 @@ import asyncio,resource
 resource.setrlimit(resource.RLIMIT_CPU,(40,45))
 resource.setrlimit(resource.RLIMIT_FSIZE,(16000000,16000000))
 resource.setrlimit(resource.RLIMIT_AS,(1500000000,1500000000))
+import os
+if os.environ.get("VV_COVER"):
+ import signal,coverage
+ cov=coverage.Coverage(branch=True,include=["*/serve.py","*/taskbridge.py","*/pitts/engine.py"])
+ cov.start()
+ def finish(*args):
+  cov.stop()
+  cov.save()
+  raise SystemExit
+ signal.signal(signal.SIGTERM,finish)
 import websockets,serve,taskbridge
 async def main():
  async with websockets.serve(lambda ws:taskbridge._session(ws,serve.solve),'127.0.0.1',0,max_size=16777216) as server:
@@ -140,6 +150,8 @@ def harness(scripts, repairs=2):
             "PITTS_REPAIRS": str(repairs),
             "PYTHONDONTWRITEBYTECODE": "1",
         }
+        if "coverage" in sys.modules and sys.modules["coverage"].Coverage.current():
+            env["VV_COVER"] = "1"
         with subprocess.Popen(
             [sys.executable, "-s", "-c", BOOT],
             cwd=temp,
@@ -165,6 +177,23 @@ def harness(scripts, repairs=2):
                     child.kill()
                 server.shutdown()
                 thread.join(1)
+        if "VV_COVER" in env:
+            from coverage import Coverage, CoverageData
+
+            data = CoverageData(basename=str(Path(temp) / ".coverage"))
+            data.read()
+
+            def remap(path):
+                rel = Path(path).relative_to(temp)
+                if (
+                    rel.as_posix()
+                    not in ("taskbridge.py", "pitts/engine.py", "serve.py")
+                    or (ROOT / rel).read_bytes() != Path(path).read_bytes()
+                ):
+                    raise ValueError("source mismatch")
+                return str(ROOT / rel)
+
+            Coverage.current().get_data().update(data, map_path=remap)
 
 
 def respond(req, files, servers):

@@ -152,3 +152,31 @@ def test_tools(harness):
         )
 
     asyncio.run(run())
+
+
+def test_restore_failure():
+    from pitts.engine import LinkedSnapshot
+
+    async def run():
+        files = {"/app/a.json": b'{"a":7}', "/app/b.csv": b"a\n7"}
+        original = files.copy()
+        pair = LinkedSnapshot(*files.keys(), ["a"])
+        session = SimpleNamespace(
+            read_file=AsyncMock(side_effect=files.__getitem__),
+            write_file=AsyncMock(side_effect=files.__setitem__),
+            cancelled=asyncio.Event(),
+        )
+        assert await pair.capture(session)
+        files.clear()
+        await pair.restore(session)
+        assert files == original
+        files["/app/b.csv"] = b"a\n2"
+        assert not await pair.capture(session)
+        session.write_file = AsyncMock(side_effect=[1, OSError("simulated full disk")])
+        with pytest.raises(OSError):
+            await pair.restore(session)
+        session.cancelled.set()
+        with pytest.raises(InterruptedError):
+            await pair.restore(session)
+
+    asyncio.run(run())

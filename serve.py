@@ -27,7 +27,7 @@ import re
 
 import openai
 import taskbridge
-from pitts.engine import Checkpoint
+from pitts.engine import Checkpoint, LinkedSnapshot
 
 MODEL = os.environ["MODEL_NAME"]
 # The model's highest reasoning level: max for Claude, GLM, GPT-6 and
@@ -104,6 +104,7 @@ def tool(name, description, **params):
 
 
 TOOLS = [
+    tool("checkpoint_pair","Instead of checkpoint_json, retain one JSON object and its one-row CSV summary when shared fields match as text. Comma-separated fields. Structural checks only.", primary="string", summary="string", fields="string"),
     tool("checkpoint_json", "Track one required JSON object and its keys for regression checks.", path="string", fields="string", source="string"),
     tool(
         "bash",
@@ -207,7 +208,19 @@ async def run_tool(session, fn):
       else:
         response = await client_mcp.call_tool(args["tool"], params)
       return clip(json.dumps(response))
+    if name == "checkpoint_pair":
+      if session.checkpoint is not None:
+        return "error: JSON checkpoint already active"
+      pair = LinkedSnapshot(args["primary"],args["summary"],[k.strip() for k in args["fields"].split(",")])
+      if session.pair and (session.pair.paths,session.pair.fields)!=(pair.paths,pair.fields):
+        return "error: cannot change linked files or shared fields"
+      if not await pair.capture(session):
+        return "error: shared fields differ or pair is invalid"
+      session.pair = pair
+      return "Linked files retained. Numerical correctness unverified."
     if name == "checkpoint_json":
+      if getattr(session,"pair",None):
+        return "error: linked snapshot already active"
       path = args["path"]
       if not path.startswith("/") or ".." in path.split("/") or not path.endswith(".json"):
         return "error: use an absolute task JSON path"
@@ -319,6 +332,7 @@ async def solve(session):
       {"role": "user", "content": session.instruction},
   ]
   session.checkpoint = None
+  session.pair = None
   session.clients = {}
   tools = list(TOOLS)
   for server in session.mcp_servers:
@@ -386,6 +400,17 @@ async def solve(session):
     turn = message.model_dump(exclude_none=True)
     if wrap_up or not message.tool_calls:
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
+        if session.pair and not wrap_up:
+          try:
+            consistent = session.pair.consistent(await session.pair.read(session))
+          except taskbridge.TaskError:
+            consistent = False
+          if not consistent:
+            try:
+              await session.pair.restore(session)
+              session.final_message += "\nRestored linked deliverables after a structural regression. Semantics unverified."
+            except (OSError,taskbridge.TaskError):
+              session.final_message += "\nLinked restore incomplete. Do not rely on this candidate."
         check = session.checkpoint
         if check and not wrap_up:
           try:
