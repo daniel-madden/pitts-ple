@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q), el=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n}
-const titles=['Overview','Setup','Tasks and Runs','Results','Research','Submission']
+const titles=['Overview','Setup','Tasks and Runs','Results','Research','Submission','Test Lab']
 function show(i){
+ if(i===6)refreshVV()
  document.querySelectorAll('section').forEach((n,j)=>n.hidden=i!==j)
  document.querySelectorAll('nav button').forEach((n,j)=>n.setAttribute('aria-current',i===j))
  $('h1').textContent=titles[i]

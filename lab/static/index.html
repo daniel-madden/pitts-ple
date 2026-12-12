@@ -22,4 +22,31 @@
 <label>Type<select name="topic"><option>Hypothesis</option><option>Configuration</option><option>Observation</option><option>Failure</option><option>Counterevidence</option><option>Decision</option><option>Limitation</option><option>Note</option></select></label>
 <p>Keep secrets and restricted material out of notes. Cite the relevant run ID.</p><textarea name="body" rows="4" required maxlength="4000" aria-label="Research note"></textarea>
 <p><button>Record note</button> <a href="/api/report">Markdown</a> <a href="/api/csv">Official run CSV</a></p></form><div id="notebook"></div></section><section id="submission"><h2>Repository inspection</h2><div id="checks"></div><button id="validate">Validate configuration</button> <button id="artifacts">Review artifacts</button><pre id="kit"></pre><h2>Sponsored target</h2><label>Approved model<select id="models"></select></label> <a id="target" hidden>Download proposed submission.yaml</a><p>Review the downloaded file before replacing the repository configuration. Preserve official development manifests. Recheck the final commit and run the sponsored smoke test only with authorization.</p><h2>Writeup evidence</h2><div id="evidence"></div></section>
-</main><script src="/static/app.js"></script></html>
+<section id="vvql">
+<h2>Verification, Validation and Qualification Lab</h2>
+<span>Internal evidence · scripted models · no paid inference</span>
+<div id="vvSummary"></div>
+<form id="vvForm">
+<label>Test suite or preset<select name="suite" id="vvSuite"></select></label>
+<label id="caseBox">Individual test<select id="vvCase"><option value="">All in selected suite</option></select></label>
+<fieldset hidden id="scenario"><legend>PEQB · scripted model</legend>
+<label>Discipline<select id="discipline"></select></label>
+<label>Task family<select name="family" id="family"></select></label>
+<p id="brief"></p>
+<label>Behavior<select name="profile" id="behavior"></select></label>
+<label>Fault<select name="fault" id="fault"></select></label>
+<label>Difficulty<select name="difficulty"><option value="3">3 · Documents</option><option value="4">4 · Revisions</option><option value="5">5 · Related outputs</option><option value="6">6 · Misleading evidence</option></select></label>
+<label>Seed<input type="number" name="seed" value="7" min="0" max="2147483647" required></label>
+<label>Variants<input type="number" name="variants" value="1" min="1" max="20" required></label>
+<label>Operation limit<input type="number" name="budget" value="32" min="1" max="64" required></label>
+<label>Session seconds<input type="number" name="seconds" value="15" min="1" max="30" required></label>
+<label>Repair prompts<input type="number" name="repairs" value="2" min="0" max="2" required></label>
+</fieldset>
+<button id="vvStart" disabled>Run selection</button> <button type="button" id="vvStop" disabled>Cancel test run</button> <button type="button" id="vvRefresh">Refresh</button>
+</form>
+<pre id="vvProgress" role="status">Collecting test inventory…</pre>
+<h2>Qualification history</h2><div id="vvRows"></div>
+<h2>Official validation</h2><p id="vvOfficial"></p>
+<button id="vvValidate">Run Google configuration validator</button> <button id="vvRuntime">Review runtime prerequisites</button>
+</section>
+</main><script src="/static/app.js"></script><script src="/static/verification.js"></script></html>

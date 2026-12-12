@@ -45,6 +45,7 @@ def start(kind, config, work, namespace="run"):
 
         def event(message):
             row["events"].append(message)
+            row["events"] = row["events"][-80:]
             persist()
 
         def run():
