@@ -1,0 +1,6 @@
+# Authority and limits
+Reviewed google-research/ple 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2, kit and eval READMEs, docs/{models,local-models,protocol,artifacts,rules}.md, sample layouts and evaluator source. The unchanged external sample_submissions/minimal is E0. PITTS copies its Apache-2.0 taskbridge and dependencies and modifies serve.py and submission.yaml.
+
+The kit requires a standalone entry, sponsored google-cloud model for final use, and official development exports. Rules list 29 development and 56 hidden tasks. Keep artifacts under 512 MiB and 10,000 files, no links or LFS. Keep repository including history under 1 GiB. Do not edit manifests. Run kit validate, check and artifacts separately. Local scores are previews.
+
+Kaggle competition page, ple-bench.com/competition/guide and ple-bench.com/agents.md returned HTTP proxy 403. No upstream AGENTS.md was present to preserve. Recheck before submission. The pinned rules defer dates and submission process to the site. Treat Jan 5 2027 23:59 UTC, Stage 2 sponsorship, two-model coverage, 2,000-word writeup, five rubric areas and cover/architecture/cost/failure figures as researcher-provided planning requirements pending confirmation.

@@ -1,0 +1,20 @@
+# Implementation status
+
+## Implemented and tested
+- Linux install, one-command FastAPI startup, host checks, SQLite history and local browser mutation guards.
+- Chromium smoke test with temporary storage across six views, including configuration, blocked preflight, task discovery, demo cancellation, refresh during correction, evidence notes and kit validation.
+- Pinned official configuration validation for minimal and PITTS. Official artifact review refused the missing folder (0/29). No benchmark scores.
+- Offline tests for candidate identity, verification, bounded correction, actual byte preservation, malformed responses, protocol completion and cancellation using Google's taskbridge with a mock model, authorization denial, result parsing fixtures and Pareto ties.
+
+## Implemented but unverified with live services
+- HF dataset auth-check, local structured tool probes, model-driven checkpoint repairs, MCP, container runtime and cancellation, evaluation, regrading and official exports.
+- Matched charts, local CSV and Markdown exports require real runs for scientific validation. GitHub Actions runs offline checks and public kit configuration validation. Remote CI outcome unknown at authoring.
+
+## Not implemented
+- Metered inference from Lab. Personal and sponsored profiles are descriptive for CLI use only. The application enforces zero spend. No automatic billing estimates, cost plot without pricing evidence, complete writeup or cover generation.
+- General engineering verification and automatic preservation across arbitrary deliverables. Core checks one declared JSON object. The synthetic fixture alone tests numerical geometry and unit repair. No staged E1–E6 ablation suite.
+- Detailed provider telemetry, automatic discovery of active container stages, guaranteed Docker cleanup after crashes, and automatic submission.
+
+## External blockers
+- Docker responded. Harbor 0.20.0 with websockets installed under /workspace/bin. No authorized agent/judge gates or gated dataset token available. No real evaluation, paid inference or sponsored runtime check performed. No official artifacts generated.
+- Recheck unavailable competition web sources before submission. See COMPETITION_REQUIREMENTS.md.

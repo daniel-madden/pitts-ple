@@ -1,0 +1,6 @@
+# Architecture
+The evaluator starts serve.py in its own container. Google taskbridge handles the websocket session, cancellation and authorized task tools. A single OpenAI-compatible loop uses injected credentials. No Lab imports. Lab is a separate local FastAPI process with SQLite and static browser assets.
+
+PITTS adds a model-invoked checkpoint for one task-local JSON object. The model supplies required keys and a source. Only parsing and key presence are independently checked. Before normal completion, at most two targeted repair prompts are issued while the failure set strictly shrinks. The best bytes are kept in session memory and can replace a strictly worse revision. This cannot establish semantic correctness. Cancellation and emergency wrap-up prioritize returning promptly. MCP access uses only task-provided servers through Google's bridge. The synthetic geometry and unit checks live in Lab.
+
+Lab uses one background worker and a cancellation event. It records immutable input snapshots, progress and selected result fields. On restart unfinished records become interrupted. Evaluator runs use isolated copies outside the repository and structured arguments. The process group receives SIGINT before forced termination. Check Docker manually after an interrupted run.
