@@ -31,15 +31,17 @@ load()
 
 async function runs(){
  const rows=await api('runs'), active=rows.find(r=>r.state==='running')
+ const measured=rows.filter(r=>r.measurement);grid('#progress',{'Active job':active?.id||'None','Latest local PLE preview':measured.find(r=>r.measurement.score!=null)?.measurement.score,'Measured tasks':new Set(measured.flatMap(r=>Object.entries(r.measurement.tasks).filter(([,v])=>v.score!=null).map(([k])=>k))).size})
+ if(!active)research()
  $('#demo').disabled=!!active
  $('#cancel').disabled=!active
  $('#cancel').onclick=async()=>{await api('cancel/'+active.id,{});await runs()}
  $('#live').textContent=rows.length?describe(rows[0]):'No runs yet.'
- $('#results').replaceChildren(...rows.map(r=>{
+ $('#history').replaceChildren(...rows.map(r=>{
  const a=el('article',describe(r)),d=el('details','')
  d.append(el('summary','Configuration and evidence'),el('pre',JSON.stringify(r,null,2)));a.append(d);return a
  }))
- if(!rows.length)$('#results').textContent='No runs yet.'
+ if(!rows.length)$('#history').textContent='No runs yet.'
  $('#next').textContent=active?'Monitor job →':rows.length?'Review results →':'Try offline demonstration →'
  $('#next').onclick=()=>show(active||!rows.length?2:3)
 }
@@ -76,4 +78,28 @@ $('#plan').onsubmit=async e=>{
   await api('execute',data)
   await runs()
  }
+}
+
+async function research(){
+ const {notes,rubric,groups}=await api('research')
+ const select=$('#group'),previous=select.value
+ select.replaceChildren(...groups.map(g=>new Option(g.label,g.id)))
+ if(groups.some(g=>g.id===previous))select.value=previous
+ if(!groups.length)select.add(new Option('No complete evaluations',''))
+ select.onchange=$('#metric').onchange=()=>{
+  const path='/api/figure/'+select.value+'/'+$('#metric').value
+  $('#chart').hidden=$('#svg').hidden=!select.value
+  if(select.value){$('#chart').src=path;$('#svg').href=path}
+  $('#cost').textContent='Score versus cost and cost frontier unavailable without measured costs.'
+ }
+ select.onchange()
+ if(!$('#rubric').length)rubric.forEach(k=>$('#rubric').add(new Option(k,k)))
+ $('#notebook').replaceChildren(...notes.map(n=>el('article',n.topic+' · '+n.category+' — '+n.body)))
+ grid('#evidence',Object.fromEntries(rubric.map(k=>[k,notes.filter(n=>n.category===k).length+' notes · review required'])))
+}
+$('#notes').onsubmit=async e=>{
+ e.preventDefault()
+ $('output').textContent=await api('notes',Object.fromEntries(new FormData(e.target)))
+ e.target.elements.body.value=''
+ await research()
 }

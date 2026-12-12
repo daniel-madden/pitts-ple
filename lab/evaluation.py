@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from . import environment as env
 from . import jobs
 from . import storage as s
+from .research import read_result
 
 PIN = "5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2"
 token = ""
@@ -288,6 +289,9 @@ def execute(p):
             result = {"ok": proc.returncode == 0}
             if p.action in ("evaluate", "regrade"):
                 result["ref"] = p.previous if p.action == "regrade" else ref
+                result["measurement"] = read_result(
+                    root / result["ref"], catalog()["tasks"]
+                )
             return result
 
     return jobs.start(

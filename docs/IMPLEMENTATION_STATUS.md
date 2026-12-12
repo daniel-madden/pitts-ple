@@ -3,3 +3,4 @@ Tested locally — Linux setup, HTTP service, six-view shell, host diagnostics a
 Official kit validate passed for minimal and PITTS. Artifact review reports missing exports. Runtime and benchmark blocked by model access. No inference attempted.
 Tested offline — candidate-specific evidence, regression preservation, synthetic cistern correction, cancellation and SQLite history. These checks do not verify competition tasks.
 Local preflight and authorization denial tested. Docker responds and Harbor 0.20.0 installed under /workspace/bin. Successful HF access, model tool calls, container checks, subprocess cancellation, export and regrade unverified. Personal and sponsored profiles are CLI-only for inference.
+Tested structured result fixtures, missing measurements, unsafe links and Pareto ties. Implemented matched charts and research exports. No actual official measurements or cost data.

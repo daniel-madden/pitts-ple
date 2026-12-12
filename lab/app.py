@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import environment, jobs
+from . import environment, jobs, research
 from . import evaluation as ev
 from . import storage as s
 
@@ -112,3 +112,6 @@ def preview(data: ev.Plan):
 @app.post("/api/execute")
 def execute(data: ev.Plan):
     return ev.execute(data)
+
+
+app.include_router(research.router)
