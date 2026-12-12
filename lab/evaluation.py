@@ -286,7 +286,7 @@ def execute(p):
                         os.killpg(proc.pid, signal.SIGKILL)
                     return {"ok": False}
             event(f"Official {p.action} exit {proc.returncode}")
-            result = {"ok": proc.returncode == 0}
+            result = {"ok": proc.returncode == 0, "exit": proc.returncode}
             if p.action in ("evaluate", "regrade"):
                 result["ref"] = p.previous if p.action == "regrade" else ref
                 result["measurement"] = read_result(
@@ -295,5 +295,12 @@ def execute(p):
             return result
 
     return jobs.start(
-        "PLE · " + p.action, {**p.model_dump(), "models": c, "command": args}, work
+        "PLE · " + p.action,
+        {
+            **p.model_dump(),
+            "models": c,
+            "clean": not env.command("git", "status", "--porcelain"),
+            "command": args,
+        },
+        work,
     )

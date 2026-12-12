@@ -18,3 +18,10 @@ def test_access(monkeypatch):
     monkeypatch.setattr(ev.httpx, "get", offline)
     assert "sensitive" not in ev.verify("sensitive")
     assert not ev.verified
+
+
+def test_artifact_safety(tmp_path):
+    from lab.submission import inventory
+
+    (tmp_path / "link").symlink_to(tmp_path)
+    assert "Link" in inventory(tmp_path)

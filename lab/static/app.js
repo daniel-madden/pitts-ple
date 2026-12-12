@@ -33,6 +33,7 @@ async function runs(){
  const rows=await api('runs'), active=rows.find(r=>r.state==='running')
  const measured=rows.filter(r=>r.measurement);grid('#progress',{'Active job':active?.id||'None','Latest local PLE preview':measured.find(r=>r.measurement.score!=null)?.measurement.score,'Measured tasks':new Set(measured.flatMap(r=>Object.entries(r.measurement.tasks).filter(([,v])=>v.score!=null).map(([k])=>k))).size})
  if(!active)research()
+ if(!active)submission()
  $('#demo').disabled=!!active
  $('#cancel').disabled=!active
  $('#cancel').onclick=async()=>{await api('cancel/'+active.id,{});await runs()}
@@ -51,6 +52,7 @@ runs()
 setInterval(()=>{if(!$('#cancel').disabled)runs()},700)
 
 function renderSetup(tasks,c,dataset,allowed,models){
+ $("#models").replaceChildren(...models.map(m=>new Option(m,m)));$("#models").onchange=()=>{$("#target").href="/api/target/"+$("#models").value;$("#target").hidden=!models.length};$("#models").onchange()
  $('#auth').textContent=dataset
  $('#probe').disabled=!allowed
  $('#why').textContent=allowed?'Sends one tool request to each local gate.':'Set free-local authorization and both keys, then save a self-hosted profile.'
@@ -102,4 +104,16 @@ $('#notes').onsubmit=async e=>{
  $('output').textContent=await api('notes',Object.fromEntries(new FormData(e.target)))
  e.target.elements.body.value=''
  await research()
+}
+async function submission(){
+ grid('#checks',await api('submission'))
+ const lines=[]
+ for(const action of ['validate','artifacts']){
+  const {command,blocked}=await api('plan',{action})
+  lines.push(command.join(' '),...blocked)
+  const button=$('#'+action)
+  button.disabled=!!blocked.length
+  button.onclick=async()=>{await api('execute',{action});show(2);await runs()}
+ }
+ $('#kit').textContent=lines.join('\n')
 }
