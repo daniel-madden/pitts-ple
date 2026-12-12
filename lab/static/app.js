@@ -19,9 +19,10 @@ function grid(id,obj){
  $(id).replaceChildren(dl)
 }
 async function load(){
- const {host,settings}=await api('status')
+ const {host,settings,tasks,models,dataset,canProbe}=await api('status')
+ renderSetup(tasks,settings,dataset,canProbe,models)
  grid('#host',host)
- grid('#summary',{Application:'Ready',Evaluator:host.PLE,Docker:host.Docker,Harbor:host.Harbor,Agent:settings.agent||'Offline',Judge:settings.judge||'Unset',Submission:'Pending'})
+ grid('#summary',{Application:"Ready",Dataset:dataset,Evaluator:host.PLE,Docker:host.Docker,Harbor:host.Harbor,Agent:settings.agent||'Offline',Judge:settings.judge||'Unset',Submission:'Pending'})
  for(let [k,v] of Object.entries(settings))$('#settings').elements[k].value=v
 }
 $('#next').onclick=()=>show(1)
@@ -46,3 +47,33 @@ function describe(r){return [r.kind,r.state,r.id.slice(0,8),new Date(r.started*1
 $('#demo').onclick=async()=>{await api('demo?limit='+Number($('#limit').value),{});await runs()}
 runs()
 setInterval(()=>{if(!$('#cancel').disabled)runs()},700)
+
+function renderSetup(tasks,c,dataset,allowed,models){
+ $('#auth').textContent=dataset
+ $('#probe').disabled=!allowed
+ $('#why').textContent=allowed?'Sends one tool request to each local gate.':'Set free-local authorization and both keys, then save a self-hosted profile.'
+ $('#profile').textContent=[c.mode||'offline',c.agent||'No agent',c.judge||'No judge',Object.keys(tasks).length+' public tasks'].join(' · ')
+ const list=$('#catalog')
+ if(!list.options.length)Object.entries(tasks).forEach(([id,domain],i)=>list.add(new Option(id+' · '+domain,id,false,!i)))
+ $('#execute').disabled=true
+}
+$('#verify').onclick=async()=>{
+ const token=$('#hf').value;$('#hf').value=''
+ $('output').textContent=await api('access',{token})
+ await load()
+}
+$('#probe').onclick=async()=>{$('output').textContent=await api('probe',{})}
+$('#plan').oninput=()=>{$('#execute').disabled=true}
+$('#plan').onsubmit=async e=>{
+ e.preventDefault()
+ $('#execute').disabled=true
+ const f=new FormData(e.target), data={...Object.fromEntries(f),tasks:f.getAll('tasks'),export:f.has('export'),cancel_test:f.has('cancel_test')}
+ const {command,blocked}=await api('plan',data)
+ $('#preview').textContent=[command.join(' '),...blocked].join('\n')
+ $('#execute').disabled=!!blocked.length
+ $('#execute').onclick=async()=>{
+  $('#execute').disabled=true
+  await api('execute',data)
+  await runs()
+ }
+}

@@ -3,3 +3,10 @@ Clone with `git clone https://github.com/daniel-madden/pitts-ple.git`, enter pit
 
 Run ./scripts/upstream.sh to prepare and validate the separate pinned Google checkout (default ../ple, override with absolute PLE_ROOT). Do not modify the sample. Install Docker Engine and start it, then run `uv tool install harbor==0.20.0 --with websockets`. Use a dedicated Linux evaluator host with sufficient disk and CPU per upstream eval/README.md.
 In Tasks and Runs, start the mocked cistern task. Set repairs to zero to retain the initial failure. Cancel a repeat before it finishes. Expand a result to inspect evidence.
+
+## Optional evaluator
+On this Codex machine prepend /workspace/bin to PATH for the installed Harbor. Else use the installation above. In Setup enter a gated Hugging Face read token or export HF_TOKEN before launch, then Verify access. The check calls the dataset auth-check endpoint. Restart to clear in-memory credentials.
+
+Follow upstream docs/local-models.md to configure trusted self-hosted gates reachable by Docker, with no upstream metered fallback. Set MODEL_API_KEY and JUDGE_API_KEY in the launching shell, verify both are free and authorized for the data, then export PITTS_FREE_LOCAL=yes. Choose self-hosted, save model IDs and loopback ports, and probe both. The test requires a structured function call. Check host resources (up to 6 CPUs and 16.25 GB per slot plus images). Start with kit check, then preflight a single task in Tasks and Runs. ENTRY and OUTPUT denote isolated folders under PLE_ROOT/runs. The harness source is copied unchanged for E0. Only development model settings change. Exports go to that temporary entry. Keep the entire external workspace private.
+
+For independently authorized CLI setups only, consult docs/models.md and eval/README.md in PLE_ROOT for MODEL_PROXY_URL/KEY or personal provider model_api and JUDGE_* settings. From PLE_ROOT use uv run python -m kit check <entry> --env-file <private-file> --cancel-test and uv run python eval/run.py <entry> --env-file <private-file> --tasks <id> --trials 1 --no-export. These operations can incur charges and are not authorized here.

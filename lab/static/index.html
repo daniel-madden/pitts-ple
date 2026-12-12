@@ -2,6 +2,20 @@
 <header><strong>◩ &nbsp; PITTS <small>Engineering Lab</small></strong><span>LOCAL &nbsp; / &nbsp; $0.000 authorized</span></header>
 <nav></nav><main><h1></h1><output role="status"></output>
 <section id="overview"><h2>Workspace</h2><div id="summary"></div><button id="next">Review setup →</button></section>
-<section id="setup"><h2>Application host</h2><div id="host"></div><h2>Development models</h2><form id="settings"><label>Agent identifier<input name="agent"></label><label>Judge identifier<input name="judge"></label><button>Save settings</button></form><h2>Budget</h2>Paid inference disabled · $0.000</section>
-<section id="tasks"><h2>Offline · synthetic cistern</h2>Mocked responses · no benchmark score or API usage.<p><label>Repair limit<input id="limit" type="number" min="0" max="5" value="2"></label> <button id="demo">Run demonstration</button> <button id="cancel" disabled>Cancel active job</button></p><pre id="live"></pre></section><section id="results">No measurements recorded.</section><section id="research">No research notes.</section><section id="submission">Pending official validation.</section>
+<section id="setup"><h2>Application host</h2><div id="host"></div><h2>Dataset · Hugging Face</h2><label>Read token · held in memory only<input type="password" id="hf" autocomplete="off" placeholder="Or use HF_TOKEN"></label> <button id="verify">Verify access</button> <span id="auth"></span>
+<h2>Development models</h2><p>Loopback OpenAI-compatible gates only. Personal and sponsored profiles are recorded for CLI use. No metered calls.</p>
+<form id="settings"><label>Profile<select name="mode"><option>offline</option><option>self-hosted</option><option>personal</option><option>sponsored</option></select></label>
+<label>Agent port<input type="number" name="agent_port" value="8090"></label><label>Judge port<input type="number" name="judge_port" value="8090"></label><label>Agent identifier<input name="agent"></label><label>Judge identifier<input name="judge"></label><button>Save settings</button></form><button id="probe" disabled>Probe local tools</button> <span id="why"></span><h2>Budget</h2>Paid inference disabled · $0.000</section>
+<section id="tasks"><h2>Offline · synthetic cistern</h2>Mocked responses · no benchmark score or API usage.<p><label>Repair limit<input id="limit" type="number" min="0" max="5" value="2"></label> <button id="demo">Run demonstration</button> <button id="cancel" disabled>Cancel active job</button></p><pre id="live"></pre>
+<h2>Official evaluator</h2><p id="profile"></p><form id="plan">
+<label>Operation<select name="action"><option>evaluate</option><option>check</option><option>regrade</option><option>validate</option><option>artifacts</option></select></label>
+<label>Harness<select name="harness"><option>PITTS</option><option>minimal</option></select></label>
+<label>Parallel tasks<input name="parallel" type="number" min="1" max="29" value="1"></label>
+<label>Timeout · minutes<input name="minutes" type="number" min="1" max="1440" value="360"></label>
+<p><label>Development cohort · Ctrl or Cmd to select multiple<select multiple size="6" name="tasks" id="catalog"></select></label></p>
+<label>Regrade run reference<input name="previous"></label>
+<label>Export to separate run entry<input type="checkbox" name="export"></label>
+<label>Kit cancellation test<input type="checkbox" name="cancel_test"></label>
+<p>Validation and artifact review always inspect the current PITTS checkout. One evaluation per selected task. Estimated provider charge for verified local gates $0. Billing unknown.</p>
+<button>Run preflight</button></form><pre id="preview"></pre><button id="execute" disabled>Execute reviewed command</button></section><section id="results">No measurements recorded.</section><section id="research">No research notes.</section><section id="submission">Pending official validation.</section>
 </main><script src="/static/app.js"></script></html>

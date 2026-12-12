@@ -1,11 +1,14 @@
+from typing import Literal
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import environment, jobs
+from . import evaluation as ev
 from . import storage as s
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -43,10 +46,19 @@ def index():
 
 @app.get("/api/status")
 def status():
-    return {"host": environment.inspect(), "settings": s.settings()}
+    return {
+        "host": environment.inspect(),
+        "settings": s.settings(),
+        **ev.catalog(),
+        "dataset": "Authorized" if ev.verified else "Unverified",
+        "canProbe": bool(ev.local(s.settings())),
+    }
 
 
 class Settings(BaseModel):
+    mode: Literal["offline", "self-hosted", "personal", "sponsored"] = "offline"
+    agent_port: int = Field(8090, ge=1024, le=65535)
+    judge_port: int = Field(8090, ge=1024, le=65535)
     agent: str = Field(default="", pattern=r"^[\w./:+-]{0,128}$")
     judge: str = Field(default="", pattern=r"^[\w./:+-]{0,128}$")
 
@@ -75,3 +87,28 @@ def demo(limit: int = 2):
 @app.post("/api/cancel/{key}")
 def cancel(key: str):
     return jobs.cancel(key)
+
+
+class Access(BaseModel):
+    token: SecretStr = SecretStr("")
+
+
+@app.post("/api/access")
+def access(data: Access):
+    return ev.verify(data.token.get_secret_value())
+
+
+@app.post("/api/probe")
+def probe():
+    return ev.probe()
+
+
+@app.post("/api/plan")
+def preview(data: ev.Plan):
+    args, blocked = ev.plan(data)
+    return {"command": args, "blocked": blocked}
+
+
+@app.post("/api/execute")
+def execute(data: ev.Plan):
+    return ev.execute(data)
