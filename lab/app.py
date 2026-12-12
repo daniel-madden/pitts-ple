@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import environment
+from . import environment, jobs
 from . import storage as s
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -55,3 +55,23 @@ class Settings(BaseModel):
 def configure(data: Settings):
     s.save("settings", "local", data.model_dump())
     return "Settings saved"
+
+
+jobs.recover()
+
+
+@app.get("/api/runs")
+def history():
+    return s.records("run")
+
+
+@app.post("/api/demo")
+def demo(limit: int = 2):
+    if not 0 <= limit <= 5:
+        return JSONResponse({"detail": "Use 0–5 repairs"}, 422)
+    return jobs.demo(limit)
+
+
+@app.post("/api/cancel/{key}")
+def cancel(key: str):
+    return jobs.cancel(key)

@@ -27,3 +27,22 @@ async function load(){
 $('#next').onclick=()=>show(1)
 $('#settings').onsubmit=async e=>{e.preventDefault();$('output').textContent=await api('settings',Object.fromEntries(new FormData(e.target)));await load()}
 load()
+
+async function runs(){
+ const rows=await api('runs'), active=rows.find(r=>r.state==='running')
+ $('#demo').disabled=!!active
+ $('#cancel').disabled=!active
+ $('#cancel').onclick=async()=>{await api('cancel/'+active.id,{});await runs()}
+ $('#live').textContent=rows.length?describe(rows[0]):'No runs yet.'
+ $('#results').replaceChildren(...rows.map(r=>{
+ const a=el('article',describe(r)),d=el('details','')
+ d.append(el('summary','Configuration and evidence'),el('pre',JSON.stringify(r,null,2)));a.append(d);return a
+ }))
+ if(!rows.length)$('#results').textContent='No runs yet.'
+ $('#next').textContent=active?'Monitor job →':rows.length?'Review results →':'Try offline demonstration →'
+ $('#next').onclick=()=>show(active||!rows.length?2:3)
+}
+function describe(r){return [r.kind,r.state,r.id.slice(0,8),new Date(r.started*1000).toLocaleString(),(r.seconds??Math.floor(Date.now()/1000-r.started))+' s',...r.events].join(' · ')}
+$('#demo').onclick=async()=>{await api('demo?limit='+Number($('#limit').value),{});await runs()}
+runs()
+setInterval(()=>{if(!$('#cancel').disabled)runs()},700)
