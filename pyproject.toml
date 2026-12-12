@@ -1,0 +1,11 @@
+[project]
+name = "pitts-lab"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi","uvicorn","httpx","pyyaml"]
+
+[dependency-groups]
+dev = ["pytest","ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

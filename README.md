@@ -4,6 +4,10 @@
 
 An experimental, verification-driven autonomous engineering agent and research workstation for Google's Physical-Engineering's Last Exam (PLE).
 
+## Run locally
+
+On Linux with Git, Python 3.12+ and uv, run `./scripts/setup.sh` then `./scripts/start.sh`. Open http://127.0.0.1:8765. See [local setup](docs/LOCAL_SETUP.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
+
 ## Overview
 
 PITTS investigates whether artificial intelligence systems can perform complex engineering tasks more reliably through explicit architectural controls rather than improvements to the underlying foundation model alone.
