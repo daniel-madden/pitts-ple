@@ -43,7 +43,7 @@ WRAP_UP = {
     "content": "Time is almost up. Stop and reply with your summary.",
 }
 RESULT_CHARS = 20_000  # a longer tool result loses its middle
-# Seconds between retries once the SDK's own quick retries are exhausted.
+# Seconds between retries with SDK retries disabled.
 RETRY_WAITS = (5, 15, 30, 60, 120)
 # How endpoints word a 400 saying the conversation no longer fits the context
 # window: Claude, OpenAI and vLLM, Gemini, xAI.
@@ -65,11 +65,11 @@ MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "32000"))
 CACHE_MARK = "claude" in MODEL.lower()
 
 # The evaluator sets OPENAI_BASE_URL and OPENAI_API_KEY for every model.
-# The SDK handles quick retries; recover() handles longer backoffs. Because
+# recover() owns retry backoff to avoid multiplying SDK retries. Because
 # calls are non-streaming, a max-effort response can take over 15 minutes
 # before any bytes arrive, so the timeout matches the egress proxy's 30-minute
 # idle limit.
-client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
+client = openai.AsyncOpenAI(max_retries=0, timeout=1800)
 
 SYSTEM = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
 act inside it, and bash starts in {workdir}. Read the task and the files it points to before you start. Compute with \
@@ -263,6 +263,8 @@ async def recover(session, messages, exc, waits, until):
   ):
     return False
   left = session.time_left()
+  if left is not None and left <= until:
+    return False
   if left is not None and left > until:
     wait = min(wait, left - until)
   await session.log(
@@ -349,7 +351,7 @@ async def solve(session):
               reasoning_effort=EFFORT,
               max_completion_tokens=MAX_OUTPUT_TOKENS,
           ),
-          None if left is None or wrap_up else left - WRAP_UP_SEC,
+          None if left is None else max(0.01, left if wrap_up else left - WRAP_UP_SEC),
       )
     except asyncio.TimeoutError:
       if wrap_up or left is None:
@@ -389,7 +391,7 @@ async def solve(session):
           try:
             current = check.inspect(await session.read_file(check.path))
             failures = set(current.failures)
-            if failures and repairs < 2 and (previous_failures is None or failures < previous_failures):
+            if failures and repairs < max(0,min(2,int(os.getenv("PITTS_REPAIRS","2")))) and (previous_failures is None or failures < previous_failures):
               previous_failures = failures
               repairs += 1
               messages.extend([turn, {"role":"user","content":clip("Repair these JSON discrepancies in " + check.path + ": " + json.dumps(current.failures))}])
