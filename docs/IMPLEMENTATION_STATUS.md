@@ -20,3 +20,5 @@
 - Recheck unavailable competition web sources before submission. See COMPETITION_REQUIREMENTS.md.
 
 VVQL baseline and original gaps are recorded in TEST_TRACEABILITY.md. New test dependencies are confined to the development group.
+
+VVQL foundation — 21 tests passed after correcting reviewed-as-resolved evidence, stale or duplicate ledgers, and ambiguous/nonfinite JSON. For identical obligations prefer a strict subset of failed hard conditions before considering soft failures. Preserve ties and incomparable alternatives by retaining the original. This policy makes no continuous-objective optimality claim.
