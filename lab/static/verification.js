@@ -75,11 +75,14 @@ async function refreshVV(){
   if(!vvInventory)initVV(await api('vv/inventory'))
   const rows=await api('vv/history'),last=rows[0],active=rows.find(r=>r.state==='running')
   const counts=last?.counts||{}
-  grid('#vvSummary',{'Collected tests':vvInventory.cases.length,'Executed':last?.results?.length??'No report','Interrupted':rows.filter(r=>['interrupted','cancelled'].includes(r.state)).length,'Latest run':last?.state||'No runs','Passed / failed':(counts.passed||0)+' / '+(counts.failed||0),'Skipped / blocked':(counts.skipped||0)+' / '+(counts.blocked||0),'Latest coverage':percent(rows.find(r=>r.coverage)?.coverage),'Mutation outcomes':JSON.stringify(rows.find(r=>r.config.suite==='mutation')?.counts||'Unmeasured'),'Official runtime':'Unverified'})
+  const mutation=rows.find(r=>r.config.suite==='mutation'&&r.counts)?.counts
+  const killed=mutation?.killed||0,total=killed+(mutation?.survived||0)
+  const mutationSummary=total?killed+' / '+total+' detected · '+(100*killed/total).toFixed(1)+'%':'Unmeasured'
+  grid('#vvSummary',{'Collected tests':vvInventory.cases.length,'Executed':last?.results?.length??'No report','Interrupted':rows.filter(r=>['interrupted','cancelled'].includes(r.state)).length,'Latest run':last?.state||'No runs','Passed / failed':(counts.passed||0)+' / '+(counts.failed||0),'Skipped / blocked':(counts.skipped||0)+' / '+(counts.blocked||0),'Latest coverage':percent(rows.find(r=>r.coverage)?.coverage),'Mutation outcomes':mutationSummary,'Official runtime':'Unverified'})
   $('#vvStart').disabled=busy||!!active
   $('#vvStop').disabled=!active
   $('#vvStop').onclick=async()=>{await api('cancel/'+active.id,{});await refreshVV()}
-  $('#vvProgress').textContent=active?'Running · '+Math.floor(Date.now()/1000-active.started)+' s\n'+active.events.slice(-8).join('\n'):(last?.diagnostic||'Idle · cancellation available only during execution. Individual selection overrides the suite.')
+  $('#vvProgress').textContent=active?'Running · '+Math.floor(Date.now()/1000-active.started)+' s\n'+active.events.slice(-8).join('\n'):(last?.state==='cancelled'?'Cancelled · worker stopped':last?.diagnostic||'Idle · cancellation available only during execution. Individual selection overrides the suite.')
   $('#vvRows').replaceChildren(...rows.filter(r=>r.state!=='running').map((r,i,all)=>vvEntry(r,all.slice(i+1).find(old=>JSON.stringify(old.config)===JSON.stringify(r.config)))))
   if(active){vvTimer=setTimeout(refreshVV,900);return}
   const check=await api('plan',{action:'validate'})

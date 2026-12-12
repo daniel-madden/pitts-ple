@@ -16,3 +16,16 @@ Q0 means unverified. Test reports distinguish Q1 unit, Q2 integration, Q3 simula
 - All 14 selected mutants were killed, with a clean passing control per mutant. Nine source mutations cover stale evidence, review status, cancellation, restoration, score handling, Pareto logic, budget and size checks. Five oracle mutations cover units, feasibility, conversion, tolerance and consistency. No survivors, invalid mutants or timeout classifications. The 100% detection rate applies only to those hand-selected mutations.
 - The 15-case stress preset passed. In 25 consecutive sessions the harness held seven file descriptors at each sample. RSS moved from 55,168 to 55,740 KiB. These observations cannot rule out a long-term leak. The optional 100-session soak is distinct.
 - Credentials and quota authorization are independent. No inference provider connected, zero API charges. The fake auth and judge profiles are transport checks only.
+
+## Local qualification run
+At 60e814d2704b4cea3dee954b98fd0cd91a229119 the qualification profile collected and ran 113 cases. 113 passed, none failed, skipped, blocked or interrupted in that profile. External checks above are separate. See [case results, mutation controls and coverage](evidence/vvql.json). GitHub Actions [run 49031435523](https://github.com/daniel-madden/pitts-ple/actions/runs/49031435523) passed offline, browser and official checks. Manual extended job skipped. [Narrow Test Lab view](evidence/test-lab.png) captures two intentionally failed wrong-unit scenarios and cancellation during a browser journey. The screenshot follows a presentation polish pass, retested separately in Chromium.
+
+| Scope | Statements | Branches |
+|---|---|---|
+| Project Python including adapted serve.py | 1,071 / 1,130 (94.78%) | 339 / 398 (85.18%) |
+| Unmodified Google taskbridge.py | 263 / 555 (47.39%) | 63 / 178 (35.39%) |
+
+Coverage counts Python application and harness source, including child harness data remapped only after byte comparison. Test support, browser JS and shell are outside this measurement. The 95% critical module target remains unmet in serve.py (90.19%), evaluation.py (90.24%), submission.py (90.91%) and verification.py (94.16%). Core engine reached 99.40%. Worker wall 83.009 s, CPU 16.805 s, peak 306,248 KiB. CPU and RSS describe the worker, not the full process tree.
+
+## Remaining risks
+The matrix includes partial controls. No exhaustive GUI, accessibility, fault-stage, protocol permutation or statistical significance qualification. Deadline handling, failed restoration, provider retries and service shutdown require further testing under real constraints. No semantic guarantee for arbitrary engineering deliverables. The adverse scenarios cover selected scripted actions, not all possible model behavior. No comparison between different real models. Additional steps before submission include an authorized model smoke test, a genuine one-task baseline, representative matched development runs, official exports and validation, and independent review of the current rules and writeup.

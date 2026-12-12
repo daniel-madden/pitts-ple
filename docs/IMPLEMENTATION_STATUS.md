@@ -31,3 +31,4 @@ Added optional task-local JSON/CSV preservation and hash checks, partial restore
 
 ## VVQL qualification
 The optional extended profile covers all registered test modules including Chromium. The short stress profile sampled 25 repeated sessions. Changes to the CI matrix separate offline, browser and official verification. See QUALIFICATION.md for measured coverage and open risks.
+The clean 60e814d qualification run passed 113/113 selected internal tests. See QUALIFICATION.md and docs/evidence for results. The subsequent status display change passed a separate browser walkthrough.
