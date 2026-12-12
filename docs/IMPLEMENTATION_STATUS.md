@@ -18,3 +18,5 @@
 ## External blockers
 - Docker responded. Harbor 0.20.0 with websockets installed under /workspace/bin. No authorized agent/judge gates or gated dataset token available. No real evaluation, paid inference or sponsored runtime check performed. No official artifacts generated.
 - Recheck unavailable competition web sources before submission. See COMPETITION_REQUIREMENTS.md.
+
+VVQL baseline and original gaps are recorded in TEST_TRACEABILITY.md. New test dependencies are confined to the development group.
