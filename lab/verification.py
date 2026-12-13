@@ -31,6 +31,7 @@ SUITES = {
     "protocol": ["protocol", "contract"],
     "simulation": ["simulation"],
     "engineering": ["engineering"],
+    "workstation": ["workstation"],
     "security": ["security"],
     "resilience": ["resilience"],
     "browser": ["browser"],
