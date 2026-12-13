@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>PITTS · Engineering</title>
+  <link rel="manifest" href="/studio/assets/app.webmanifest" />
+  <link rel="stylesheet" href="/studio/assets/style.css" />
+  <header>
+    <strong>◩ PITTS</strong
+    ><select aria-label="Workspace" id="workspace">
+      <option>Engineering</option>
+    </select>
+    <input id="title" aria-label="Project name" /><button id="fresh">New</button
+    ><button id="save">Save</button><button id="fork">Save copy</button
+    ><button id="load">Open</button
+    ><select id="history" aria-label="Revision"></select>
+    <select id="output" aria-label="Export format">
+      <option>Project JSON</option>
+      <option>Analysis JSON</option>
+      <option>Quantities CSV</option>
+      <option>Visible STL (mm)</option>
+      <option>Selected drawings SVG</option>
+      <option>Calculation report MD</option>
+      <option>Viewport PNG</option></select
+    ><button id="export">Export</button
+    ><label class="file"
+      >Import<input type="file" id="import" accept=".json"
+    /></label>
+  </header>
+  <nav>
+    <button id="layersToggle">Layers</button
+    ><select id="kind" aria-label="Primitive">
+      <option>Beam</option>
+      <option>Box</option>
+      <option>Plate</option>
+      <option>Equipment</option>
+      <option>Cylinder</option>
+      <option>Pipe</option>
+      <option>Clearance</option></select
+    ><button id="add">+ Add</button><button id="delete">Delete</button
+    ><button id="undo">Undo</button><button id="redo">Redo</button>
+    <select id="view" aria-label="Camera">
+      <option>Isometric</option>
+      <option>Top</option>
+      <option>Front</option>
+      <option>Side</option>
+      <option>Perspective</option>
+    </select>
+    <button id="fit">Fit all</button><button id="focus">Fit selection</button
+    ><button id="isolate">Isolate</button><button id="wire">Wire</button
+    ><button id="clip">Section</button><button id="grid">Grid</button
+    ><button id="snap">Snap 0.1 m</button
+    ><select id="unit" aria-label="Length unit"></select
+    ><button id="inspectToggle">Inspector</button>
+  </nav>
+  <main>
+    <aside id="left">
+      <label
+        >Examples<select id="examples">
+          <option value="">Choose…</option>
+          <option value="shed">Shed</option>
+          <option value="platform">Platform</option>
+          <option value="riser">Riser</option>
+          <option value="layout">Cabinet</option>
+          <option value="facility">Facility</option>
+        </select></label
+      >
+      <h2>Project layers</h2>
+      <button id="newLayer">+ Layer</button>
+      <div id="tree"></div>
+    </aside>
+    <section id="stage">
+      <div id="check"></div>
+      <div id="dimensions"></div>
+      <div id="help">
+        Orbit · drag　Pan · right drag　Select multiple · Shift　Y ↑
+      </div>
+    </section>
+    <aside id="right">
+      <h2>Properties</h2>
+      <div id="fields"></div>
+      <h2>Analysis · SI</h2>
+      <div id="analysis"></div>
+      <details>
+        <summary>Dependencies</summary>
+        <div id="deps"></div>
+      </details>
+      <p id="note"></p>
+    </aside>
+  </main>
+  <footer>
+    <output id="status" role="status">Loading engine…</output
+    ><button id="math">Calculations</button
+    ><button id="model">Models · offline</button
+    ><a id="draft" href="/studio/assets/index.html">Offline draft</a
+    ><span>Review required · $0.000</span>
+  </footer>
+  <dialog id="tools">
+    <form method="dialog"><button>Close</button></form>
+    <h2>Physics notebook · SI</h2>
+    <input
+      id="search"
+      type="search"
+      placeholder="Search formulas or units"
+      aria-label="Search formulas"
+    /><select id="op" aria-label="Operation"></select>
+    <p id="formula"></p>
+    <div id="inputs"></div>
+    <button id="solve">Calculate</button><output id="answer"></output>
+    <p id="source"></p>
+  </dialog>
+  <dialog id="models">
+    <form method="dialog"><button>Close</button></form>
+    <h2>Local capability check</h2>
+    <p>
+      Only operator-approved, network-isolated runtimes. Checks use fixed
+      prompts. Propose sends only your instruction to the approved runtime.
+      Review all dimensions.
+    </p>
+    <select id="protocol" aria-label="Protocol">
+      <option>ollama</option>
+      <option>openai</option></select
+    ><label>Port<input type="number" id="port" value="11434" /></label
+    ><button id="discover">Discover</button
+    ><select id="ids" aria-label="Model"></select
+    ><label>Output tokens<input id="tokens" type="number" value="64" /></label
+    ><select id="mode" aria-label="Check">
+      <option>text</option>
+      <option>json</option>
+      <option>tool</option></select
+    ><button id="probe">Run check</button
+    ><button id="disconnect">Disconnect</button
+    ><button id="config">Export settings</button><output id="message"></output>
+    <h2>Box proposal · one operation</h2>
+    <label
+      >Instruction<input
+        id="objective"
+        maxlength="512"
+        placeholder="3 m wide, 2 m deep, 0.2 m high" /></label
+    ><button id="suggest">Propose locally</button>
+    <label>Operation JSON<textarea id="proposal" rows="4"></textarea></label>
+    <button id="previewBox">Preview</button
+    ><button id="approve" disabled>Apply to draft</button>
+    <output id="finding"></output>
+  </dialog>
+  <script type="module" src="/studio/assets/main.js"></script>
+</html>

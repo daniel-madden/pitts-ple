@@ -31,6 +31,7 @@ SUITES = {
     "protocol": ["protocol", "contract"],
     "simulation": ["simulation"],
     "engineering": ["engineering"],
+    "workstation": ["workstation"],
     "security": ["security"],
     "resilience": ["resilience"],
     "browser": ["browser"],
@@ -67,10 +68,15 @@ class Selection(BaseModel, extra="forbid"):
 def sandbox(path):
     for name in ("pitts", "lab", "tests"):
         for source in (s.ROOT / name).rglob("*"):
+            example = (
+                source.parent == s.ROOT / "lab/studio/examples"
+                and source.suffix == ".json"
+            )
             if (
-                source.suffix not in (".py", ".css", ".html", ".js")
-                or "__pycache__" in source.parts
-            ):
+                not example
+                and source.suffix
+                not in (".py", ".css", ".html", ".js", ".png", ".webmanifest")
+            ) or "__pycache__" in source.parts:
                 continue
             if source.resolve() != source:
                 raise ValueError("linked source")

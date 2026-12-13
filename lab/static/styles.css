@@ -2,3 +2,4 @@
 textarea,img{width:100%}article{white-space:pre-wrap}select[multiple]{width:min(700px,70vw)}a[hidden]{display:none}
 
 fieldset{border:1px solid #354863;margin:12px 0;min-width:0}details{padding:12px 0;border-top:1px solid #354863;overflow-wrap:anywhere}details details{margin-left:16px}summary{cursor:pointer}#vvRows p{white-space:pre-wrap}#caseBox{max-width:100%;grid-template-columns:minmax(0,1fr)}#vvProgress{background:#0a121f;padding:16px;border-left:3px solid #549dff}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #99ccff}label,select{min-width:0;max-width:100%}@media(max-width:640px){section{padding:12px}label{display:grid}button,a{display:inline-block;margin-bottom:6px}select[multiple]{width:100%}}
+header a{color:inherit}

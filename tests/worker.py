@@ -18,6 +18,7 @@ modules = {
     "property": "CORE",
     "stateful": "CORE",
     "engineering": "PEQB",
+    "workstation": "CAD",
     "lab": "APP",
     "security": "AUTH",
     "protocol": "WS",
