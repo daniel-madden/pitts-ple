@@ -35,6 +35,21 @@ jobs:
         run: |
           .venv/bin/playwright install chromium
           ./scripts/test.sh browser
+      - if: failure() && matrix.profile == 'browser'
+        name: Identify failed browser assertions without uploading logs
+        run: |
+          .venv/bin/python - <<'PY'
+          import json, re
+          from pathlib import Path
+          report = Path(".lab/reports/browser/report.json")
+          if report.exists():
+              for case in json.loads(report.read_text())["results"]:
+                  if case["status"] != "passed":
+                      detail = case["diagnostic"]
+                      types = re.findall(r"[A-Za-z]+Error|Timeout|Expected|Locator|waiting for|not visible", detail)
+                      lines = re.findall(r"test_browser.py:(\d+)", detail)
+                      print(f"::error file=tests/test_browser.py::{case['id']} {types[:5]} lines {lines}")
+          PY
       - if: matrix.profile == 'official'
         name: Pinned Google configuration and artifact API contracts
         run: |
