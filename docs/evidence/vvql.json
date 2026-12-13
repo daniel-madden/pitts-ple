@@ -1,0 +1,915 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux",
+  "pytest": "9.2.0",
+  "results": [
+    {
+      "id": "tests/test_engine.py::test_evidence",
+      "status": "passed",
+      "duration": 0.00169,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_engine.py::test_regression",
+      "status": "passed",
+      "duration": 0.00097,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_engine.py::test_jobs",
+      "status": "passed",
+      "duration": 3.16671,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_research.py::test_pareto",
+      "status": "passed",
+      "duration": 0.00026,
+      "requirement": "SCI"
+    },
+    {
+      "id": "tests/test_research.py::test_parser",
+      "status": "passed",
+      "duration": 0.00182,
+      "requirement": "SCI"
+    },
+    {
+      "id": "tests/test_property.py::test_review_not_proof",
+      "status": "passed",
+      "duration": 0.00044,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_volume",
+      "status": "passed",
+      "duration": 0.3194,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_pareto",
+      "status": "passed",
+      "duration": 0.08618,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_ambiguous[{\"a\":NaN}]",
+      "status": "passed",
+      "duration": 0.00072,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_ambiguous[{\"a\":1,\"a\":2}]",
+      "status": "passed",
+      "duration": 0.00022,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_ambiguous[{\"a\":Infinity}]",
+      "status": "passed",
+      "duration": 0.00032,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_ambiguous[{\"a\":1e999}]",
+      "status": "passed",
+      "duration": 0.00028,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_property.py::test_incomplete_evidence",
+      "status": "passed",
+      "duration": 0.00062,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_stateful.py::TestLedger::runTest",
+      "status": "passed",
+      "duration": 4.60934,
+      "requirement": "CORE"
+    },
+    {
+      "id": "tests/test_lab.py::test_local",
+      "status": "passed",
+      "duration": 1.09577,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_eval.py::test_denial",
+      "status": "passed",
+      "duration": 1.12358,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_eval.py::test_access",
+      "status": "passed",
+      "duration": 0.00029,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_eval.py::test_artifact_safety",
+      "status": "passed",
+      "duration": 0.00045,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_eval.py::test_probe_rejects_wrong_value",
+      "status": "passed",
+      "duration": 0.00145,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_integration.py::test_inventory",
+      "status": "passed",
+      "duration": 5.7291,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_api",
+      "status": "passed",
+      "duration": 0.19268,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_analysis",
+      "status": "passed",
+      "duration": 0.10857,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_plans",
+      "status": "passed",
+      "duration": 0.0226,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_stop_before_work",
+      "status": "passed",
+      "duration": 0.00015,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_zero_score",
+      "status": "passed",
+      "duration": 0.00103,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_no_authorization",
+      "status": "passed",
+      "duration": 0.0002,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_artifact_limit",
+      "status": "passed",
+      "duration": 0.00063,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_stage_contract",
+      "status": "passed",
+      "duration": 0.00529,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_entry",
+      "status": "passed",
+      "duration": 0.00666,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_cancel_process",
+      "status": "passed",
+      "duration": 0.11595,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_local_probe",
+      "status": "passed",
+      "duration": 0.66262,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_synthetic_result_pipeline",
+      "status": "passed",
+      "duration": 0.84696,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_catalog_and_target",
+      "status": "passed",
+      "duration": 1.07936,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_route_inventory",
+      "status": "passed",
+      "duration": 0.14008,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_readiness_guards",
+      "status": "passed",
+      "duration": 0.02599,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_cli_and_containment",
+      "status": "passed",
+      "duration": 2.75584,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_integration.py::test_invalid_measurements",
+      "status": "passed",
+      "duration": 0.00256,
+      "requirement": "APP"
+    },
+    {
+      "id": "tests/test_protocol.py::test_protocol",
+      "status": "passed",
+      "duration": 2.08441,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_malformed",
+      "status": "passed",
+      "duration": 0.00364,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_checkpoint",
+      "status": "passed",
+      "duration": 0.0006,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_retry_budget",
+      "status": "passed",
+      "duration": 0.00385,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_tools",
+      "status": "passed",
+      "duration": 0.00169,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_restore_failure",
+      "status": "passed",
+      "duration": 0.0036,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_context_and_cache",
+      "status": "passed",
+      "duration": 0.00046,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_conversation_edges",
+      "status": "passed",
+      "duration": 0.0019,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_protocol.py::test_pair_guards",
+      "status": "passed",
+      "duration": 0.00131,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_counts[0]",
+      "status": "passed",
+      "duration": 0.00027,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_counts[1]",
+      "status": "passed",
+      "duration": 0.00022,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_counts[9007199254740990]",
+      "status": "passed",
+      "duration": 0.00016,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_counts[9007199254740991]",
+      "status": "passed",
+      "duration": 0.00019,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_counts[None]",
+      "status": "passed",
+      "duration": 0.00017,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_counts[1.0]",
+      "status": "passed",
+      "duration": 0.00013,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[True]",
+      "status": "passed",
+      "duration": 0.00035,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[-1]",
+      "status": "passed",
+      "duration": 0.00028,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[9007199254740992]",
+      "status": "passed",
+      "duration": 0.00023,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[1.1]",
+      "status": "passed",
+      "duration": 0.00023,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[1]",
+      "status": "passed",
+      "duration": 0.00021,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[inf]",
+      "status": "passed",
+      "duration": 0.00018,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_bad_usage[nan]",
+      "status": "passed",
+      "duration": 0.00022,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_identifier[None]",
+      "status": "passed",
+      "duration": 0.00026,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_identifier[]",
+      "status": "passed",
+      "duration": 0.0002,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_identifier[0]",
+      "status": "passed",
+      "duration": 0.00034,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_identifier[True]",
+      "status": "passed",
+      "duration": 0.00021,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_identifier[bad4]",
+      "status": "passed",
+      "duration": 0.00021,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_identifier[\\ud800]",
+      "status": "passed",
+      "duration": 0.00021,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_path[None]",
+      "status": "passed",
+      "duration": 0.00024,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_path[]",
+      "status": "passed",
+      "duration": 0.00021,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_path[0]",
+      "status": "passed",
+      "duration": 0.00025,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_path[a\\x00b]",
+      "status": "passed",
+      "duration": 0.00021,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_path[\\ud800]",
+      "status": "passed",
+      "duration": 0.00029,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_contract.py::test_frames",
+      "status": "passed",
+      "duration": 0.16535,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_simulation.py::test_endpoint",
+      "status": "passed",
+      "duration": 3.94957,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_simulation.py::test_linked_bytes",
+      "status": "passed",
+      "duration": 1.91811,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_simulation.py::test_scripted_ablation",
+      "status": "passed",
+      "duration": 4.35742,
+      "requirement": "WS"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[reaction]",
+      "status": "passed",
+      "duration": 0.02834,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[deflection]",
+      "status": "passed",
+      "duration": 0.0294,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[utilization]",
+      "status": "passed",
+      "duration": 0.03448,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[section]",
+      "status": "passed",
+      "duration": 0.03745,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[earthwork]",
+      "status": "passed",
+      "duration": 0.043,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[channel]",
+      "status": "passed",
+      "duration": 0.03108,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[layout]",
+      "status": "passed",
+      "duration": 0.03308,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[estimate]",
+      "status": "passed",
+      "duration": 0.0392,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[series]",
+      "status": "passed",
+      "duration": 0.02925,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[drop]",
+      "status": "passed",
+      "duration": 0.02995,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[load]",
+      "status": "passed",
+      "duration": 0.03432,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[rating]",
+      "status": "passed",
+      "duration": 0.03792,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[heat]",
+      "status": "passed",
+      "duration": 0.0348,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[head]",
+      "status": "passed",
+      "duration": 0.02998,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[fit]",
+      "status": "passed",
+      "duration": 0.03102,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[lifecycle]",
+      "status": "passed",
+      "duration": 0.04107,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_balances[plant]",
+      "status": "passed",
+      "duration": 0.03098,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_transform",
+      "status": "passed",
+      "duration": 0.00029,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_engineering.py::test_peqb",
+      "status": "passed",
+      "duration": 3.57215,
+      "requirement": "PEQB"
+    },
+    {
+      "id": "tests/test_security.py::test_local_policy",
+      "status": "passed",
+      "duration": 2.45809,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_zero[personal]",
+      "status": "passed",
+      "duration": 0.00052,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_zero[sponsored]",
+      "status": "passed",
+      "duration": 0.00027,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_zero[offline]",
+      "status": "passed",
+      "duration": 0.00054,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_zero[unknown]",
+      "status": "passed",
+      "duration": 0.00116,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_namespace",
+      "status": "passed",
+      "duration": 0.20182,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_document_containment",
+      "status": "passed",
+      "duration": 3.36948,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_security.py::test_gateway_scope",
+      "status": "passed",
+      "duration": 3.40321,
+      "requirement": "AUTH"
+    },
+    {
+      "id": "tests/test_resilience.py::test_isolation",
+      "status": "passed",
+      "duration": 4.34782,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_faults",
+      "status": "passed",
+      "duration": 2.17408,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_restart",
+      "status": "passed",
+      "duration": 0.03403,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[score-nan]",
+      "status": "passed",
+      "duration": 0.00066,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[score-1.01]",
+      "status": "passed",
+      "duration": 0.00056,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[score--0.1]",
+      "status": "passed",
+      "duration": 0.0006,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[score-True]",
+      "status": "passed",
+      "duration": 0.00053,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[measured-yes]",
+      "status": "passed",
+      "duration": 0.00048,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[tokens-value5]",
+      "status": "passed",
+      "duration": 0.00056,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_result_faults[tokens-value6]",
+      "status": "passed",
+      "duration": 0.00057,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_resilience.py::test_repeat_sessions",
+      "status": "passed",
+      "duration": 2.22098,
+      "requirement": "JOB"
+    },
+    {
+      "id": "tests/test_browser.py::test_journey",
+      "status": "passed",
+      "duration": 20.24927,
+      "requirement": "APP"
+    }
+  ],
+  "scope": "VVQL internal only",
+  "limitations": [
+    "No official runtime or grading",
+    "Scripted endpoints only",
+    "No provider billing"
+  ],
+  "official": "Not executed by this worker",
+  "coverage": {
+    "owned": {
+      "covered_lines": 1071,
+      "num_statements": 1130,
+      "covered_branches": 339,
+      "num_branches": 398
+    },
+    "bridge": {
+      "covered_lines": 263,
+      "num_statements": 555,
+      "covered_branches": 63,
+      "num_branches": 178
+    }
+  },
+  "qualification": {
+    "Q1 unit": "tested scope passed",
+    "Q2 integration": "tested scope passed",
+    "Q3 internal simulation": "tested scope passed",
+    "Q4 adversarial": "tested scope passed"
+  },
+  "resources": {
+    "worker_peak_kib": 306248,
+    "worker_cpu_seconds": 16.804775,
+    "wall_seconds": 83.0088236710003
+  },
+  "exit": 0,
+  "ok": true,
+  "counts": {
+    "passed": 113
+  },
+  "id": "1797112769752117724",
+  "config": {
+    "suite": "qualification",
+    "cases": [],
+    "family": "reaction",
+    "seed": 7,
+    "variants": 1,
+    "profile": "cooperative",
+    "fault": "none",
+    "difficulty": 3,
+    "budget": 32,
+    "seconds": 15,
+    "repairs": 2
+  },
+  "started": 1797112685.3372328,
+  "seconds": 84.41492009162903,
+  "state": "complete",
+  "commit": "60e814d2704b4cea3dee954b98fd0cd91a229119",
+  "upstream": "5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2",
+  "mutations": [
+    {
+      "id": "stale evidence",
+      "status": "killed",
+      "duration": 2.31,
+      "test": "tests/test_engine.py::test_evidence",
+      "module": "pitts/engine.py"
+    },
+    {
+      "id": "review accepted",
+      "status": "killed",
+      "duration": 2.997,
+      "test": "tests/test_property.py::test_review_not_proof",
+      "module": "pitts/engine.py"
+    },
+    {
+      "id": "ignore cancellation",
+      "status": "killed",
+      "duration": 3.791,
+      "test": "tests/test_integration.py::test_stop_before_work",
+      "module": "pitts/engine.py"
+    },
+    {
+      "id": "disable regression",
+      "status": "killed",
+      "duration": 1.617,
+      "test": "tests/test_protocol.py::test_checkpoint",
+      "module": "pitts/engine.py"
+    },
+    {
+      "id": "missing score",
+      "status": "killed",
+      "duration": 3.237,
+      "test": "tests/test_research.py::test_parser",
+      "module": "lab/research.py"
+    },
+    {
+      "id": "reverse dominance",
+      "status": "killed",
+      "duration": 2.542,
+      "test": "tests/test_research.py::test_pareto",
+      "module": "lab/research.py"
+    },
+    {
+      "id": "reject zero",
+      "status": "killed",
+      "duration": 3.335,
+      "test": "tests/test_integration.py::test_zero_score",
+      "module": "lab/research.py"
+    },
+    {
+      "id": "free authorization",
+      "status": "killed",
+      "duration": 3.172,
+      "test": "tests/test_integration.py::test_no_authorization",
+      "module": "lab/evaluation.py"
+    },
+    {
+      "id": "double artifact limit",
+      "status": "killed",
+      "duration": 2.87,
+      "test": "tests/test_integration.py::test_artifact_limit",
+      "module": "lab/submission.py"
+    },
+    {
+      "id": "ignore units",
+      "status": "killed",
+      "duration": 1.401,
+      "test": "tests/test_engineering.py::test_balances[reaction]",
+      "module": "tests/support/oracles.py"
+    },
+    {
+      "id": "false feasibility",
+      "status": "killed",
+      "duration": 1.66,
+      "test": "tests/test_engineering.py::test_balances[load]",
+      "module": "tests/support/oracles.py"
+    },
+    {
+      "id": "wrong conversion",
+      "status": "killed",
+      "duration": 1.597,
+      "test": "tests/test_engineering.py::test_balances[section]",
+      "module": "tests/support/oracles.py"
+    },
+    {
+      "id": "allow tolerance",
+      "status": "killed",
+      "duration": 1.62,
+      "test": "tests/test_engineering.py::test_balances[heat]",
+      "module": "tests/support/oracles.py"
+    },
+    {
+      "id": "ignore consistency",
+      "status": "killed",
+      "duration": 1.666,
+      "test": "tests/test_engineering.py::test_balances[earthwork]",
+      "module": "tests/support/oracles.py"
+    }
+  ],
+  "module_coverage": {
+    "lab/app.py": {
+      "covered_lines": 77,
+      "num_statements": 77,
+      "covered_branches": 8,
+      "num_branches": 8
+    },
+    "lab/environment.py": {
+      "covered_lines": 24,
+      "num_statements": 24,
+      "covered_branches": 4,
+      "num_branches": 8
+    },
+    "lab/evaluation.py": {
+      "covered_lines": 185,
+      "num_statements": 205,
+      "covered_branches": 63,
+      "num_branches": 86
+    },
+    "lab/fixture.py": {
+      "covered_lines": 7,
+      "num_statements": 7,
+      "covered_branches": 0,
+      "num_branches": 0
+    },
+    "lab/jobs.py": {
+      "covered_lines": 68,
+      "num_statements": 68,
+      "covered_branches": 11,
+      "num_branches": 12
+    },
+    "lab/research.py": {
+      "covered_lines": 121,
+      "num_statements": 122,
+      "covered_branches": 56,
+      "num_branches": 58
+    },
+    "lab/storage.py": {
+      "covered_lines": 24,
+      "num_statements": 25,
+      "covered_branches": 1,
+      "num_branches": 2
+    },
+    "lab/submission.py": {
+      "covered_lines": 60,
+      "num_statements": 66,
+      "covered_branches": 22,
+      "num_branches": 26
+    },
+    "lab/verification.py": {
+      "covered_lines": 145,
+      "num_statements": 154,
+      "covered_branches": 42,
+      "num_branches": 48
+    },
+    "pitts/engine.py": {
+      "covered_lines": 167,
+      "num_statements": 168,
+      "covered_branches": 50,
+      "num_branches": 52
+    },
+    "serve.py": {
+      "covered_lines": 193,
+      "num_statements": 214,
+      "covered_branches": 82,
+      "num_branches": 98
+    },
+    "taskbridge.py": {
+      "covered_lines": 263,
+      "num_statements": 555,
+      "covered_branches": 63,
+      "num_branches": 178
+    }
+  }
+}

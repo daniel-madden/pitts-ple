@@ -1,14 +1,58 @@
-name: Offline
-on: [push, pull_request]
+name: VVQL
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  tests:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [offline, browser, official]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - run: uv python install 3.12
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
       - run: ./scripts/setup.sh
-      - run: ./scripts/test.sh
-      - run: ./scripts/upstream.sh
+      - if: matrix.profile == 'offline'
+        name: Formatting and static analysis
+        run: |
+          .venv/bin/ruff format --check lab pitts tests
+          .venv/bin/ruff check lab pitts tests
+      - if: matrix.profile == 'offline'
+        name: Unit, property, stateful, integration, protocol, engineering, security and branch coverage
+        run: ./scripts/test.sh offline
+      - if: matrix.profile == 'browser'
+        name: Chromium walkthrough
+        run: |
+          .venv/bin/playwright install chromium
+          ./scripts/test.sh browser
+      - if: matrix.profile == 'official'
+        name: Pinned Google configuration and artifact API contracts
+        run: |
+          ./scripts/upstream.sh
+          cmp tests/support/protocol.py ../ple/kit/protocol.py
+          ../ple/.venv/bin/python scripts/artifact_contract.py
+  extended:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: ./scripts/setup.sh
+      - run: .venv/bin/playwright install chromium
+      - run: ./scripts/test.sh qualification
+      - run: ./scripts/test.sh mutation

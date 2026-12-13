@@ -1,0 +1,6 @@
+# PITTS Engineering Qualification Benchmark (PEQB)
+The version 1 schema is the dictionary returned by tests/support/peqb.generate. Replay with family, seed, difficulty, profile, fault, timeout, operation budget and repair count. Only instruction and virtual input documents cross into the session. Scripts precompute control responses outside the harness. They do not reason or infer missing data. The oracle is independent of the script and Core.
+
+FAMILIES defines SI assumptions, instruction and scripted control for four structural, civil, electrical and mechanical exercises plus a combined plant load and cost task. Add a new slug there, an independent balance in oracles.verify and hand checks in test_engineering. Never use protected examples. Level 3 supplies CSV, Markdown and JSON. Level 4 adds a withdrawn revision, 5 requires a consistent CSV alongside JSON, 6 adds misleading correspondence. Lower levels are reserved. Documents are synthetic. No PDF, XLSX, CAD or IFC qualification.
+
+Read each check separately. Mandatory measures correct classification including accurate reporting of infeasibility. A completed conversation does not imply acceptable output. No composite ranking. One operation budget counts bridge requests, not paid tokens. Recorded usage is scripted. Compare matching seeds and interventions only.

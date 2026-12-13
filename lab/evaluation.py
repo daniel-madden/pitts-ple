@@ -142,16 +142,18 @@ def probe():
     return "Both local endpoints returned the requested tool call."
 
 
-class Plan(BaseModel):
-    action: Literal["validate", "artifacts", "check", "evaluate", "regrade"] = (
-        "evaluate"
-    )
+class Plan(BaseModel, extra="forbid"):
+    action: Literal[
+        "build", "validate", "artifacts", "check", "evaluate", "regrade"
+    ] = "evaluate"
     harness: Literal["PITTS", "minimal"] = "PITTS"
     tasks: list[str] = Field(default_factory=list, max_length=29)
     parallel: int = Field(1, ge=1, le=29)
     minutes: int = Field(360, ge=1, le=1440)
     export: bool = False
     cancel_test: bool = False
+    rebuild: bool = False
+    no_smoke: bool = False
     previous: str = Field("", pattern="^([a-f0-9]{32})?$")
 
 
@@ -169,6 +171,10 @@ def plan(p):
     host = env.inspect()
     if host["Docker"].startswith("Start"):
         blockers.append(host["Docker"])
+    if p.action == "build":
+        return base + ["-m", "kit", "build", str(s.ROOT), "--work", "WORK"] + (
+            ["--rebuild"] if p.rebuild else []
+        ), blockers
     if host["Harbor"] != "0.20.0" and p.action != "check":
         blockers.append("Install Harbor 0.20.0 with websockets")
     if not verified and p.action != "check":
@@ -197,7 +203,9 @@ def plan(p):
     endpoint = url(c, "agent") if "agent_port" in c else "local gate unset"
     extra = ["--model-base-url", endpoint]
     if p.action == "check":
-        return base + ["-m", "kit", "check", "ENTRY", *extra] + (
+        return base + ["-m", "kit", "check", "ENTRY", *extra, "--work", "WORK"] + (
+            ["--rebuild"] if p.rebuild else []
+        ) + (["--no-smoke"] if p.no_smoke else []) + (
             ["--cancel-test"] if p.cancel_test else []
         ), blockers
     if not p.tasks:
@@ -246,7 +254,13 @@ def execute(p):
     c = s.settings()
     ref = uuid.uuid4().hex
     root = s.PLE / "runs"
-    if root.is_symlink():
+    if root.is_symlink() or (
+        p.action == "regrade"
+        and (
+            (root / p.previous).is_symlink()
+            or (root / p.previous / "results.json").is_symlink()
+        )
+    ):
         raise HTTPException(409, "Unsafe run directory")
     folder = root / (ref + "-entry")
     out = root / ref
@@ -266,7 +280,7 @@ def execute(p):
                 "XDG_RUNTIME_DIR",
             )
         }
-        if p.action not in ("validate", "artifacts"):
+        if p.action not in ("validate", "artifacts", "build"):
             if "ENTRY" in args:
                 entry(folder, p, c)
             child.update(
@@ -276,7 +290,13 @@ def execute(p):
                 JUDGE_BASE_URL=url(c, "judge"),
                 JUDGE_API_KEY=os.environ["JUDGE_API_KEY"],
             )
-        cmd = [{"ENTRY": str(folder), "OUTPUT": str(out)}.get(a, a) for a in args]
+        workdir = root / (ref + "-work")
+        if "WORK" in args:
+            workdir.mkdir(mode=0o700, parents=True)
+        cmd = [
+            {"ENTRY": str(folder), "OUTPUT": str(out), "WORK": str(workdir)}.get(a, a)
+            for a in args
+        ]
         event("Starting official " + p.action)
         with subprocess.Popen(
             cmd,
@@ -312,12 +332,33 @@ def execute(p):
                         os.killpg(proc.pid, signal.SIGKILL)
                     return {"ok": False}
             event(f"Official {p.action} exit {proc.returncode}")
-            result = {"ok": proc.returncode == 0, "exit": proc.returncode}
+            result = {
+                "ok": proc.returncode == 0,
+                "exit": proc.returncode,
+                "executed": cmd,
+            }
+            if p.action == "check":
+                path = workdir / "check.json"
+                if (
+                    not path.is_symlink()
+                    and path.is_file()
+                    and path.stat().st_size < 2000000
+                ):
+                    result["check"] = stage_summary(json.loads(path.read_text()))
+                    for stage in result["check"]["stages"]:
+                        event(stage["name"] + " · " + stage["status"])
+                else:
+                    event("No official stage report")
+                    result["ok"] = False
             if p.action in ("evaluate", "regrade"):
                 result["ref"] = p.previous if p.action == "regrade" else ref
                 result["measurement"] = read_result(
                     root / result["ref"], catalog()["tasks"]
                 )
+                if p.action == "evaluate" and set(
+                    result["measurement"]["tasks"]
+                ) != set(p.tasks):
+                    raise ValueError("cohort mismatch")
             return result
 
     return jobs.start(
@@ -330,3 +371,33 @@ def execute(p):
         },
         work,
     )
+
+
+def stage_summary(doc):
+    """Only retain public stage names and official dispositions, never log text."""
+    stages = []
+    for stage in doc["stages"]:
+        name = stage["name"]
+        status = stage["status"]
+        if name not in {
+            "submission.yaml",
+            "files",
+            "model",
+            "build",
+            "listen",
+            "smoke",
+            "mcp",
+            "cancel",
+            "artifacts",
+            "kit",
+        }:
+            name = "other"
+        if status not in {"pass", "fail", "warn", "skip"}:
+            raise ValueError("unknown disposition")
+        stages.append({"name": name, "status": status})
+    return {
+        "stages": stages,
+        "ready": doc.get("ready") is True,
+        "untested_count": len(doc.get("untested", [])),
+        "unready": bool(doc.get("unready")),
+    }

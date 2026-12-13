@@ -16,14 +16,14 @@ lock = threading.Lock()
 active = {}
 
 
-def recover():
-    for row in s.records("run"):
+def recover(namespace="run"):
+    for row in s.records(namespace):
         if row["state"] == "running":
             row["state"] = "interrupted"
-            s.save("run", row["id"], row)
+            s.save(namespace, row["id"], row)
 
 
-def start(kind, config, work):
+def start(kind, config, work, namespace="run"):
     with lock:
         if active:
             raise HTTPException(409, "A job is already running")
@@ -41,10 +41,11 @@ def start(kind, config, work):
         }
 
         def persist():
-            s.save("run", key, row)
+            s.save(namespace, key, row)
 
         def event(message):
             row["events"].append(message)
+            row["events"] = row["events"][-80:]
             persist()
 
         def run():
@@ -61,8 +62,10 @@ def start(kind, config, work):
                     if stop.is_set():
                         row["state"] = "cancelled"
                     row["seconds"] = round(time.time() - row["started"], 3)
-                    persist()
-                    active.pop(key, None)
+                    try:
+                        persist()
+                    finally:
+                        active.pop(key, None)
 
         persist()
         active[key] = stop

@@ -8,18 +8,45 @@
 <label>Agent port<input type="number" name="agent_port" value="8090"></label><label>Judge port<input type="number" name="judge_port" value="8090"></label><label>Agent identifier<input name="agent"></label><label>Judge identifier<input name="judge"></label><button>Save settings</button></form><button id="probe" disabled>Probe local tools</button> <span id="why"></span><h2>Budget</h2>Paid inference disabled · $0.000</section>
 <section id="tasks"><h2>Offline · synthetic cistern</h2>Mocked responses · no benchmark score or API usage.<p><label>Repair limit<input id="limit" type="number" min="0" max="5" value="2"></label> <button id="demo">Run demonstration</button> <button id="cancel" disabled>Cancel active job</button></p><pre id="live"></pre>
 <h2>Official evaluator</h2><p id="profile"></p><form id="plan">
-<label>Operation<select name="action"><option>evaluate</option><option>check</option><option>regrade</option><option>validate</option><option>artifacts</option></select></label>
+<label>Operation<select name="action"><option>evaluate</option><option>check</option><option>build</option><option>regrade</option><option>validate</option><option>artifacts</option></select></label>
 <label>Harness<select name="harness"><option>PITTS</option><option>minimal</option></select></label>
 <label>Parallel tasks<input name="parallel" type="number" min="1" max="29" value="1"></label>
 <label>Timeout · minutes<input name="minutes" type="number" min="1" max="1440" value="360"></label>
 <p><label>Development cohort · Ctrl or Cmd to select multiple<select multiple size="6" name="tasks" id="catalog"></select></label></p>
 <label>Regrade run reference<input name="previous"></label>
 <label>Export to separate run entry<input type="checkbox" name="export"></label>
-<label>Kit cancellation test<input type="checkbox" name="cancel_test"></label>
+<label>Force rebuild<input type="checkbox" name="rebuild"></label><label>Skip smoke (partial check)<input type="checkbox" name="no_smoke"></label><label>Kit cancellation test<input type="checkbox" name="cancel_test"></label>
 <p>Validation and artifact review always inspect the current PITTS checkout. One evaluation per selected task. Estimated provider charge for verified local gates $0. Billing unknown.</p>
 <button>Run preflight</button></form><pre id="preview"></pre><button id="execute" disabled>Execute reviewed command</button></section><section id="results"><h2>Matched evaluations</h2><select aria-label="Comparable cohort" id="group"></select> <select id="metric" aria-label="Metric"><option>scores</option><option>tasks</option><option>seconds</option><option>tokens</option><option>failures</option></select>
 <p id="cost"></p><img hidden alt="Matched evaluation chart" id="chart"><p><a hidden id="svg" download="figure.svg">Download SVG</a></p><h2>Run history</h2><div id="history"></div></section><section id="research"><h2>Evidence notebook</h2><form id="notes"><label>Writeup category<select name="category" id="rubric"></select></label>
 <label>Type<select name="topic"><option>Hypothesis</option><option>Configuration</option><option>Observation</option><option>Failure</option><option>Counterevidence</option><option>Decision</option><option>Limitation</option><option>Note</option></select></label>
 <p>Keep secrets and restricted material out of notes. Cite the relevant run ID.</p><textarea name="body" rows="4" required maxlength="4000" aria-label="Research note"></textarea>
 <p><button>Record note</button> <a href="/api/report">Markdown</a> <a href="/api/csv">Official run CSV</a></p></form><div id="notebook"></div></section><section id="submission"><h2>Repository inspection</h2><div id="checks"></div><button id="validate">Validate configuration</button> <button id="artifacts">Review artifacts</button><pre id="kit"></pre><h2>Sponsored target</h2><label>Approved model<select id="models"></select></label> <a id="target" hidden>Download proposed submission.yaml</a><p>Review the downloaded file before replacing the repository configuration. Preserve official development manifests. Recheck the final commit and run the sponsored smoke test only with authorization.</p><h2>Writeup evidence</h2><div id="evidence"></div></section>
-</main><script src="/static/app.js"></script></html>
+<section id="vvql">
+<h2>Verification, Validation and Qualification Lab</h2>
+<span>Internal evidence · scripted models · no paid inference</span>
+<div id="vvSummary"></div>
+<form id="vvForm">
+<label>Test suite or preset<select name="suite" id="vvSuite"></select></label>
+<label id="caseBox">Individual test<select id="vvCase"><option value="">All in selected suite</option></select></label>
+<fieldset hidden id="scenario"><legend>PEQB · scripted model</legend>
+<label>Discipline<select id="discipline"></select></label>
+<label>Task family<select name="family" id="family"></select></label>
+<p id="brief"></p>
+<label>Behavior<select name="profile" id="behavior"></select></label>
+<label>Fault<select name="fault" id="fault"></select></label>
+<label>Difficulty<select name="difficulty"><option value="3">3 · Documents</option><option value="4">4 · Revisions</option><option value="5">5 · Related outputs</option><option value="6">6 · Misleading evidence</option></select></label>
+<label>Seed<input type="number" name="seed" value="7" min="0" max="2147483647" required></label>
+<label>Variants<input type="number" name="variants" value="1" min="1" max="20" required></label>
+<label>Operation limit<input type="number" name="budget" value="32" min="1" max="64" required></label>
+<label>Session seconds<input type="number" name="seconds" value="15" min="1" max="30" required></label>
+<label>Repair prompts<input type="number" name="repairs" value="2" min="0" max="2" required></label>
+</fieldset>
+<button id="vvStart" disabled>Run selection</button> <button type="button" id="vvStop" disabled>Cancel test run</button> <button type="button" id="vvRefresh">Refresh</button>
+</form>
+<pre id="vvProgress" role="status">Collecting test inventory…</pre>
+<h2>Qualification history</h2><div id="vvRows"></div>
+<h2>Official validation</h2><p id="vvOfficial"></p>
+<button id="vvValidate">Run Google configuration validator</button> <button id="vvRuntime">Review runtime prerequisites</button>
+</section>
+</main><script src="/static/app.js"></script><script src="/static/verification.js"></script></html>

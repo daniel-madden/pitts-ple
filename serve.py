@@ -27,7 +27,7 @@ import re
 
 import openai
 import taskbridge
-from pitts.engine import Checkpoint
+from pitts.engine import Checkpoint, LinkedSnapshot
 
 MODEL = os.environ["MODEL_NAME"]
 # The model's highest reasoning level: max for Claude, GLM, GPT-6 and
@@ -43,7 +43,7 @@ WRAP_UP = {
     "content": "Time is almost up. Stop and reply with your summary.",
 }
 RESULT_CHARS = 20_000  # a longer tool result loses its middle
-# Seconds between retries once the SDK's own quick retries are exhausted.
+# Seconds between retries with SDK retries disabled.
 RETRY_WAITS = (5, 15, 30, 60, 120)
 # How endpoints word a 400 saying the conversation no longer fits the context
 # window: Claude, OpenAI and vLLM, Gemini, xAI.
@@ -65,11 +65,11 @@ MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "32000"))
 CACHE_MARK = "claude" in MODEL.lower()
 
 # The evaluator sets OPENAI_BASE_URL and OPENAI_API_KEY for every model.
-# The SDK handles quick retries; recover() handles longer backoffs. Because
+# recover() owns retry backoff to avoid multiplying SDK retries. Because
 # calls are non-streaming, a max-effort response can take over 15 minutes
 # before any bytes arrive, so the timeout matches the egress proxy's 30-minute
 # idle limit.
-client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
+client = openai.AsyncOpenAI(max_retries=0, timeout=1800)
 
 SYSTEM = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
 act inside it, and bash starts in {workdir}. Read the task and the files it points to before you start. Compute with \
@@ -104,6 +104,7 @@ def tool(name, description, **params):
 
 
 TOOLS = [
+    tool("checkpoint_pair","Instead of checkpoint_json, retain one JSON object and its one-row CSV summary when shared fields match as text. Comma-separated fields. Structural checks only.", primary="string", summary="string", fields="string"),
     tool("checkpoint_json", "Track one required JSON object and its keys for regression checks.", path="string", fields="string", source="string"),
     tool(
         "bash",
@@ -207,7 +208,19 @@ async def run_tool(session, fn):
       else:
         response = await client_mcp.call_tool(args["tool"], params)
       return clip(json.dumps(response))
+    if name == "checkpoint_pair":
+      if session.checkpoint is not None:
+        return "error: JSON checkpoint already active"
+      pair = LinkedSnapshot(args["primary"],args["summary"],[k.strip() for k in args["fields"].split(",")])
+      if session.pair and (session.pair.paths,session.pair.fields)!=(pair.paths,pair.fields):
+        return "error: cannot change linked files or shared fields"
+      if not await pair.capture(session):
+        return "error: shared fields differ or pair is invalid"
+      session.pair = pair
+      return "Linked files retained. Numerical correctness unverified."
     if name == "checkpoint_json":
+      if getattr(session,"pair",None):
+        return "error: linked snapshot already active"
       path = args["path"]
       if not path.startswith("/") or ".." in path.split("/") or not path.endswith(".json"):
         return "error: use an absolute task JSON path"
@@ -263,6 +276,8 @@ async def recover(session, messages, exc, waits, until):
   ):
     return False
   left = session.time_left()
+  if left is not None and left <= until:
+    return False
   if left is not None and left > until:
     wait = min(wait, left - until)
   await session.log(
@@ -317,6 +332,7 @@ async def solve(session):
       {"role": "user", "content": session.instruction},
   ]
   session.checkpoint = None
+  session.pair = None
   session.clients = {}
   tools = list(TOOLS)
   for server in session.mcp_servers:
@@ -349,7 +365,7 @@ async def solve(session):
               reasoning_effort=EFFORT,
               max_completion_tokens=MAX_OUTPUT_TOKENS,
           ),
-          None if left is None or wrap_up else left - WRAP_UP_SEC,
+          None if left is None else max(0.01, left if wrap_up else left - WRAP_UP_SEC),
       )
     except asyncio.TimeoutError:
       if wrap_up or left is None:
@@ -384,12 +400,23 @@ async def solve(session):
     turn = message.model_dump(exclude_none=True)
     if wrap_up or not message.tool_calls:
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
+        if session.pair and not wrap_up:
+          try:
+            consistent = session.pair.consistent(await session.pair.read(session))
+          except taskbridge.TaskError:
+            consistent = False
+          if not consistent:
+            try:
+              await session.pair.restore(session)
+              session.final_message += "\nRestored linked deliverables after a structural regression. Semantics unverified."
+            except (OSError,taskbridge.TaskError):
+              session.final_message += "\nLinked restore incomplete. Do not rely on this candidate."
         check = session.checkpoint
         if check and not wrap_up:
           try:
             current = check.inspect(await session.read_file(check.path))
             failures = set(current.failures)
-            if failures and repairs < 2 and (previous_failures is None or failures < previous_failures):
+            if failures and repairs < max(0,min(2,int(os.getenv("PITTS_REPAIRS","2")))) and (previous_failures is None or failures < previous_failures):
               previous_failures = failures
               repairs += 1
               messages.extend([turn, {"role":"user","content":clip("Repair these JSON discrepancies in " + check.path + ": " + json.dumps(current.failures))}])
