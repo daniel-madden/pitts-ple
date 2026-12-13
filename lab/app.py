@@ -1,56 +1,51 @@
 from typing import Literal
 
-from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, SecretStr
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import environment, jobs, research, submission, verification
+from . import environment, jobs, research, studio, submission, verification
 from . import evaluation as ev
 from . import storage as s
+from .local_http import protect
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
 s.init()
 assets = s.ROOT / "lab/static"
 app.mount("/static", StaticFiles(directory=assets))
 
 
-@app.middleware("http")
-async def local(request: Request, call_next):
-    if request.method != "GET" and (
-        request.headers.get("x-pitts") != "1"
-        or request.headers.get("origin", str(request.base_url).rstrip("/"))
-        != str(request.base_url).rstrip("/")
-    ):
-        return JSONResponse({"detail": "Local requests only"}, 403)
-    if request.method == "POST":
-        length = request.headers.get("content-length", "")
-        if (
-            not length.isdecimal()
-            or len(length) > 5
-            or int(length) > 65536
-            or "transfer-encoding" in request.headers
-        ):
-            return JSONResponse({"detail": "Request too large or unbounded"}, 413)
-    response = await call_next(request)
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; object-src 'none'"
-    )
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
-@app.exception_handler(RequestValidationError)
-async def invalid(request, exc):
-    return JSONResponse({"detail": "Invalid input"}, 422)
+protect(app)
+app.mount(
+    "/studio",
+    studio.service(
+        {
+            "id": "ple",
+            "version": "1",
+            "core": 1,
+            "views": {
+                "Research": "/static/index.html#research",
+                "Competition": "/static/index.html#competition",
+            },
+            "permissions": [
+                "local records",
+                "explicit evaluator and dataset operations",
+            ],
+            "license": "Apache-2.0",
+            "installed": True,
+            "dependencies": ["VVQL", "PLE kit for official operations"],
+            "platforms": ["Linux"],
+            "network": "explicit probes, dataset and evaluation only",
+        }
+    ),
+)
 
 
 @app.get("/")
 def index():
-    return FileResponse(assets / "index.html")
+    return studio.index()
 
 
 @app.get("/api/status")

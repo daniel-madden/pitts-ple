@@ -35,3 +35,5 @@ The clean 60e814d qualification run passed 113/113 selected internal tests. See 
 
 ## Workstation kernel
 Scene v1 adds model-free extrusions, SI properties, conservative envelope checks, simply supported beam screening and 18 scalar operations. Offline suite passed 115 cases. No regulatory determination.
+
+Engineering shell milestone passed 120/120 qualification cases including two Chromium journeys. Local diagnostic adapters exercised against fake HTTP servers only.

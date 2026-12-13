@@ -34,7 +34,9 @@ def test_journey(tmp_path, monkeypatch):
             page.set_default_timeout(7500)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto("http://127.0.0.1:" + str(sock.getsockname()[1]))
+            page.goto(
+                "http://127.0.0.1:" + str(sock.getsockname()[1]) + "/static/index.html"
+            )
 
             def button(name):
                 return page.get_by_role("button", name=name, exact=True)
@@ -129,6 +131,111 @@ def test_journey(tmp_path, monkeypatch):
             page.keyboard.press("Tab")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             page.screenshot(path="browser.png", full_page=True)
+            assert not errors
+            browser.close()
+        finally:
+            server.should_exit = True
+            thread.join(5)
+
+
+def test_workbench(tmp_path, monkeypatch):
+    from lab.studio import standalone
+
+    monkeypatch.setattr(storage, "HOME", tmp_path)
+    with socket.socket() as sock, sync_playwright() as pw:
+        sock.bind(("127.0.0.1", 0))
+        server = uvicorn.Server(
+            uvicorn.Config(standalone(), log_level="error", ws="none")
+        )
+        thread = threading.Thread(
+            target=server.run, kwargs={"sockets": [sock]}, daemon=True
+        )
+        thread.start()
+        try:
+            browser = pw.chromium.launch(
+                executable_path=shutil.which("chromium") or None,
+                args=["--enable-unsafe-swiftshader"],
+            )
+            page = browser.new_page()
+            page.set_default_timeout(7000)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on(
+                "console", lambda m: print(m.text[:200]) if m.type == "error" else None
+            )
+            page.goto("http://127.0.0.1:" + str(sock.getsockname()[1]))
+
+            def node(name):
+                return page.locator("#" + name)
+
+            def click(name):
+                node(name).click()
+
+            expect(node("analysis")).to_contain_text("within limit · true")
+            assert node("workspace").locator("option").count() == 1
+            canvas = page.locator("canvas")
+            expect(canvas).to_be_visible()
+            first = canvas.screenshot()
+            page.get_by_role("button", name="Left seat").click()
+            assert first != canvas.screenshot()
+            page.get_by_role("button", name="Beam", exact=True).click()
+            expect(node("check")).to_have_text("Deflection within limit")
+            node("view").select_option("Top")
+            assert first != canvas.screenshot()
+            page.get_by_label("Width m", exact=True).fill("9")
+            page.keyboard.press("Tab")
+            expect(node("analysis")).to_contain_text("within limit · false")
+            click("undo")
+            expect(node("analysis")).to_contain_text("within limit · true")
+            click("redo")
+            node("unit").select_option("mm")
+            expect(page.get_by_label("Width mm", exact=True)).to_have_value("9000")
+            click("save")
+            expect(node("status")).to_contain_text("Revision 1")
+            page.reload()
+            expect(node("status")).to_contain_text("Revision 1")
+            click("fresh")
+            click("load")
+            expect(node("analysis")).to_contain_text("within limit · false")
+            framed = canvas.screenshot()
+            click("fit")
+            assert framed == canvas.screenshot()
+            node("kind").select_option("Pipe")
+            click("add")
+            expect(node("analysis")).to_contain_text("volume")
+            for key in ["wire", "clip", "grid", "focus", "fit", "isolate"]:
+                click(key)
+            for i in range(4):
+                node("output").select_option(index=i)
+                with page.expect_download() as event:
+                    click("export")
+                data = event.value.path().read_bytes()
+                if i == 0:
+                    assert json.loads(data)["bodies"][-1]["kind"] == "Pipe"
+                if i == 1:
+                    assert len(json.loads(data)["results"]) == 6
+                if i == 2:
+                    assert b"volume_m3" in data
+                if i == 3:
+                    assert (
+                        len(data)
+                        == 84 + 50 * int.from_bytes(data[80:84], "little")
+                        > 84
+                    )
+            click("math")
+            node("search").fill("nonexistent")
+            expect(node("solve")).to_be_disabled()
+            node("search").fill("acceleration")
+            expect(node("op")).to_have_value("Force")
+            page.get_by_label("mass kg", exact=True).fill("2")
+            page.get_by_label("acceleration m/s²").fill("5")
+            click("solve")
+            expect(node("answer")).to_have_text("10 N")
+            page.keyboard.press("Escape")
+            click("model")
+            click("discover")
+            expect(node("message")).to_contain_text("No approved")
+            page.keyboard.press("Escape")
             assert not errors
             browser.close()
         finally:

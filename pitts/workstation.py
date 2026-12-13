@@ -12,7 +12,7 @@ Label = Annotated[
 Size = Annotated[float, Field(ge=1e-6, le=1e5)]
 Coord = Annotated[float, Field(ge=-1e6, le=1e6)]
 UNITS = {"m": 1, "mm": 0.001, "ft": 0.3048, "in": 0.0254}
-SOURCE = "OpenStax University Physics vol. 1 §§12.1–12.4, 14.1–14.5; vol. 2 §§1.4–1.7, 9.3–10.2. Elementary SI relations."
+SOURCE = "PITTS scene v1. Prismatic geometry and Euler-Bernoulli derivation in docs/WORKSTATION.md."
 
 
 class Record(BaseModel):
@@ -46,6 +46,7 @@ class Body(Record):
     bore: Size | None = None
     material: Label = "Unknown"
     density: Size | None = None
+    simple_span: bool = False
     load: Size | None = None
     modulus_gpa: Size | None = None
     limit_mm: Size | None = None
@@ -58,8 +59,9 @@ class Body(Record):
             self.bore and self.bore >= self.width
         ):
             raise ValueError("Check pipe bore")
-        if self.kind != "Beam" and any(
-            x is not None for x in (self.load, self.modulus_gpa, self.limit_mm)
+        if self.kind != "Beam" and (
+            self.simple_span
+            or any(x is not None for x in (self.load, self.modulus_gpa, self.limit_mm))
         ):
             raise ValueError("Beam inputs only")
         return self
@@ -110,7 +112,7 @@ def properties(b: Body):
     if b.kind == "Beam":
         inertia = d * h**3 / 12
         data.update(I_m4=inertia, deflection_mm=None, within_limit=None)
-        if b.load and b.modulus_gpa:
+        if b.simple_span and b.load and b.modulus_gpa:
             delta = b.load * w**3 / (48 * b.modulus_gpa * 1e9 * inertia) * 1000
             valid = w / h >= 10 and delta <= w * 10
             data.update(
@@ -153,7 +155,7 @@ def analyze(p: Project):
         "results": results,
         "pairs": pairs,
         "source": SOURCE,
-        "assumptions": "Uniform extrusions. Conservative axis-aligned envelopes, overlap tolerance 1 nm. Simply supported rectangular beam, central point load only, constant E, linear elastic, ignores self-weight. Screening L/h ≥ 10 and δ/L ≤ 1%. User assumptions only. Regulatory review outstanding.",
+        "assumptions": "Uniform extrusions. Conservative axis-aligned envelopes, overlap tolerance 1 nm. Simply supported rectangular beam, central point load only, constant E, linear elastic, ignores self-weight. Screening L/h ≥ 10 and δ/L ≤ 1%. Reference seats are independent geometry. Verify supports separately. User assumptions only. Regulatory review outstanding.",
     }
 
 
@@ -220,6 +222,23 @@ OPS = {
 }
 
 
+def reference(name: str):
+    for section, operations in {
+        "I ch. 5": ["Force"],
+        "I ch. 12": ["Axial stress", "Elastic strain", "Moment"],
+        "I ch. 14": ["Hydrostatic pressure", "Volume flow", "Mass flow"],
+        "II ch. 1": ["Sensible heat", "Conduction", "Expansion"],
+        "II ch. 9–10": ["DC current", "DC power", "Voltage drop", "Series", "Parallel"],
+    }.items():
+        if name in operations:
+            return "OpenStax University Physics " + section + " · related reading"
+    return (
+        "Darcy–Weisbach definition, specified Darcy factor"
+        if name == "Pipe friction"
+        else "PITTS arithmetic definition"
+    )
+
+
 class Calculation(Record):
     operation: str
     inputs: dict[str, Annotated[float, Field(gt=1e-15, le=1e18)]]
@@ -232,7 +251,7 @@ class Calculation(Record):
         return dict(
             **self.model_dump(),
             version=1,
-            source=SOURCE if self.operation != "Estimate" else "Arithmetic definition",
+            source=reference(self.operation),
             formula=formula,
             value=fn(*(self.inputs[k] for k in names)),
             unit=unit,
