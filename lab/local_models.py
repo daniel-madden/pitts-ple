@@ -9,14 +9,15 @@ import httpx
 from fastapi import HTTPException
 from pydantic import Field
 
-from pitts.workstation import Record
+from pitts.workstation import CreateBox, Record
 
 
 class Probe(Record):
     protocol: Literal["ollama", "openai"]
     port: int = Field(ge=1024, le=65535)
     model: str = Field(default="", max_length=128, pattern=r"^[\w./:+-]*$")
-    mode: Literal["list", "text", "json", "tool"] = "list"
+    mode: Literal["list", "text", "json", "tool", "propose"] = "list"
+    objective: str = Field(default="", max_length=512)
     tokens: int = Field(default=64, ge=16, le=256)
 
 
@@ -63,6 +64,8 @@ async def query(p: Probe):
             prompt = {
                 "text": "Reply only with 42",
                 "json": 'Return JSON only {"value":42}',
+                "propose": "Return only JSON for one box. Required keys operation (create_box), width, height, depth (positive numbers), unit (m, mm, ft or in). If any dimension is missing return {}. Request: "
+                + p.objective,
                 "tool": "Call record with integer value 42",
             }[p.mode]
             body = {
@@ -74,7 +77,7 @@ async def query(p: Probe):
                 body["options"] = {"num_predict": p.tokens}
             else:
                 body["max_tokens"] = p.tokens
-            if p.mode == "json":
+            if p.mode in ("json", "propose"):
                 if native:
                     body["format"] = "json"
                 else:
@@ -96,6 +99,8 @@ async def query(p: Probe):
                 ]
             raw = await request("/api/chat" if native else "/v1/chat/completions", body)
             msg = raw["message"] if native else raw["choices"][0]["message"]
+            if p.mode == "propose":
+                return {"change": CreateBox.model_validate_json(msg["content"])}
             if p.mode == "tool":
                 (call,) = msg["tool_calls"]
                 fn = call["function"]

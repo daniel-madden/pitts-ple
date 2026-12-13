@@ -37,3 +37,6 @@ The clean 60e814d qualification run passed 113/113 selected internal tests. See 
 Scene v1 adds model-free extrusions, SI properties, conservative envelope checks, simply supported beam screening and 18 scalar operations. Offline suite passed 115 cases. No regulatory determination.
 
 Engineering shell milestone passed 120/120 qualification cases including two Chromium journeys. Local diagnostic adapters exercised against fake HTTP servers only.
+
+## Workstation release slice
+Engineering now opens first. The [operating guide](WORKSTATION.md) covers five example files, SI geometry, explicit support assumptions, five public-domain densities, local calculations, revisioned saves, portable exports and a separate browser-only draft. A manually approved box proposal is the only model operation. No weights downloaded. Real inference, native platforms, pairing, arbitrary solvers, general file archives, full knowledge pack management and compliance reviews remain unverified or absent. Existing PLE entry files are unchanged.

@@ -10,10 +10,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from pitts.workstation import (
+    MATERIAL_SOURCE,
+    MATERIALS,
     OPS,
     SOURCE,
     UNITS,
     Calculation,
+    Preview,
     Project,
     analyze,
     reference,
@@ -44,6 +47,8 @@ def service(extension=None):
     def catalog():
         return {
             "units": UNITS,
+            "materials": MATERIALS,
+            "material_source": MATERIAL_SOURCE,
             "source": SOURCE,
             "extensions": [extension] if extension else [],
             "operations": {
@@ -61,6 +66,17 @@ def service(extension=None):
     @api.post("/analyze")
     def inspect_scene(p: Project):
         return analyze(p)
+
+    @api.post("/preview")
+    def preview(proposal: Preview):
+        try:
+            return analyze(
+                proposal.change.apply(
+                    proposal.project, proposal.layer, proposal.identifier
+                )
+            )
+        except ValueError:
+            raise HTTPException(422, "Invalid project change or locked layer") from None
 
     @api.post("/save")
     def save(p: Project):

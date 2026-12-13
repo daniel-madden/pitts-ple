@@ -39,6 +39,7 @@ jobs:
         name: Pinned Google configuration and artifact API contracts
         run: |
           ./scripts/upstream.sh
+          ./scripts/entry.sh
           cmp tests/support/protocol.py ../ple/kit/protocol.py
           ../ple/.venv/bin/python scripts/artifact_contract.py
   extended:

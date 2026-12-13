@@ -15,6 +15,16 @@ UNITS = {"m": 1, "mm": 0.001, "ft": 0.3048, "in": 0.0254}
 SOURCE = "PITTS scene v1. Prismatic geometry and Euler-Bernoulli derivation in docs/WORKSTATION.md."
 
 
+MATERIALS = {
+    "Aluminium": 2698.9,
+    "Iron": 7874,
+    "Titanium": 4540,
+    "Copper": 8960,
+    "Silver": 10500,
+}
+MATERIAL_SOURCE = "elements/1 · Paul Kienzle, periodictable/density.py c84e81fde0d34e2cf2092c95097787813ae06a9f · public domain · nominal pure elements at 20 °C, uncertainty unknown. No alloy or strength data."
+
+
 class Record(BaseModel):
     model_config = ConfigDict(
         extra="forbid", strict=True, allow_inf_nan=False, str_strip_whitespace=True
@@ -44,6 +54,7 @@ class Body(Record):
     height: Size
     depth: Size
     bore: Size | None = None
+    reference: Literal["elements/1"] | None = None
     material: Label = "Unknown"
     density: Size | None = None
     simple_span: bool = False
@@ -53,6 +64,10 @@ class Body(Record):
 
     @model_validator(mode="after")
     def dimensions(self):
+        if self.reference and (
+            self.material not in MATERIALS or MATERIALS[self.material] != self.density
+        ):
+            raise ValueError("Inconsistent material reference")
         if self.kind in ("Cylinder", "Pipe") and self.depth != self.width:
             raise ValueError("Round section requires matching diameters")
         if (self.kind == "Pipe") != (self.bore is not None) or (
@@ -155,6 +170,29 @@ def analyze(p: Project):
         "results": results,
         "pairs": pairs,
         "source": SOURCE,
+        "material_source": MATERIAL_SOURCE,
+        "dependencies": {
+            b.id: {
+                "mass_kg": ["volume_m3", "density"],
+                "volume_m3": ["width", "height", "depth", "bore"],
+                "envelope_m": ["yaw", "width", "height", "depth"],
+                **(
+                    {
+                        "deflection_mm": [
+                            "simple_span",
+                            "load",
+                            "width",
+                            "modulus_gpa",
+                            "I_m4",
+                        ],
+                        "I_m4": ["height", "depth"],
+                    }
+                    if b.kind == "Beam"
+                    else {}
+                ),
+            }
+            for b in p.bodies
+        },
         "assumptions": "Uniform extrusions. Conservative axis-aligned envelopes, overlap tolerance 1 nm. Simply supported rectangular beam, central point load only, constant E, linear elastic, ignores self-weight. Screening L/h ≥ 10 and δ/L ≤ 1%. Reference seats are independent geometry. Verify supports separately. User assumptions only. Regulatory review outstanding.",
     }
 
@@ -256,3 +294,41 @@ class Calculation(Record):
             value=fn(*(self.inputs[k] for k in names)),
             unit=unit,
         )
+
+
+class CreateBox(Record):
+    operation: Literal["create_box"]
+    unit: Literal["m", "mm", "ft", "in"]
+    width: Size
+    height: Size
+    depth: Size
+
+    def apply(self, project: Project, layer: Key, identifier: Key):
+        if not any(
+            l.id == layer and l.visible and not l.locked for l in project.layers
+        ):
+            raise ValueError("No editable layer")
+        factor = UNITS[self.unit]
+        b = Body(
+            id=identifier,
+            name="Box",
+            kind="Box",
+            layer=layer,
+            x=0,
+            y=self.height * factor / 2,
+            z=0,
+            yaw=0,
+            width=self.width * factor,
+            height=self.height * factor,
+            depth=self.depth * factor,
+        )
+        return Project.model_validate(
+            {**project.model_dump(), "bodies": [*project.bodies, b]}
+        )
+
+
+class Preview(Record):
+    project: Project
+    layer: Key
+    identifier: Key
+    change: CreateBox

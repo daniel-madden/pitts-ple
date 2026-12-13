@@ -34,9 +34,19 @@ def test_journey(tmp_path, monkeypatch):
             page.set_default_timeout(7500)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto(
-                "http://127.0.0.1:" + str(sock.getsockname()[1]) + "/static/index.html"
-            )
+            url = "http://127.0.0.1:" + str(sock.getsockname()[1])
+            page.goto(url)
+            expect(page.locator("#status")).to_contain_text("5 bodies", timeout=15000)
+            page.on("dialog", lambda d: d.accept())
+            page.locator("#examples").select_option("platform")
+            expect(page.locator("#title")).to_have_value("Equipment platform")
+            expect(page.locator("#analysis")).to_contain_text("volume m3 · 0.6")
+            page.locator("#workspace").select_option("Competition")
+            expect(page.locator("h1")).to_have_text("Tasks and Runs")
+            page.get_by_role("link", name="← Engineering").click()
+            expect(page.locator("#title")).to_have_value("Equipment platform")
+            page.locator("#workspace").select_option("Research")
+            expect(page.locator("h1")).to_have_text("Research")
 
             def button(name):
                 return page.get_by_role("button", name=name, exact=True)
@@ -156,8 +166,8 @@ def test_workbench(tmp_path, monkeypatch):
                 executable_path=shutil.which("chromium") or None,
                 args=["--enable-unsafe-swiftshader"],
             )
-            page = browser.new_page()
-            page.set_default_timeout(7000)
+            page = browser.new_context(has_touch=True).new_page()
+            page.set_default_timeout(15000)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on(
@@ -235,7 +245,87 @@ def test_workbench(tmp_path, monkeypatch):
             click("model")
             click("discover")
             expect(node("message")).to_contain_text("No approved")
+            node("proposal").fill('{"operation":"unsupported"}')
+            click("previewBox")
+            expect(node("approve")).to_be_disabled()
+            node("proposal").fill(
+                '{"operation":"create_box","width":3000,"height":200,"depth":2000,"unit":"mm"}'
+            )
+            click("previewBox")
+            expect(node("finding")).to_contain_text("1.2 m³")
+            click("approve")
+            expect(node("analysis")).to_contain_text("volume m3 · 1.2")
+            click("undo")
+            expect(node("status")).to_contain_text("6 bodies")
             page.keyboard.press("Escape")
+            page.on("dialog", lambda dlg: dlg.accept())
+            click("fresh")
+            node("kind").select_option("Box")
+            click("add")
+
+            def change(name, value):
+                page.get_by_label(name, exact=True).fill(value)
+                page.keyboard.press("Tab")
+
+            change("Width m", "3")
+            page.get_by_label("Reference · 20 °C").select_option("Copper")
+            expect(node("analysis")).to_contain_text("mass kg · 26880")
+            expect(node("deps")).to_contain_text("mass_kg ← volume_m3, density")
+            change("Height m", "2")
+            expect(node("analysis")).to_contain_text("mass kg · 53760")
+            page.get_by_label("visible", exact=True).uncheck()
+            expect(node("analysis")).to_contain_text("mass kg · 53760")
+            page.get_by_label("visible", exact=True).check()
+            page.get_by_label("locked", exact=True).check()
+            expect(page.get_by_label("Height m", exact=True)).to_be_disabled()
+            page.get_by_label("locked", exact=True).uncheck()
+            click("save")
+            expect(node("status")).to_contain_text("Revision 1")
+            click("fresh")
+            click("load")
+            expect(node("analysis")).to_contain_text("mass kg · 53760")
+            for i in [0, 4, 5, 6]:
+                node("output").select_option(index=i)
+                with page.expect_download() as event:
+                    click("export")
+                data = event.value.path().read_bytes()
+                if i == 0:
+                    backup = data
+                    assert json.loads(data)["bodies"][0]["reference"] == "elements/1"
+                if i == 4:
+                    from xml.etree import ElementTree
+
+                    root = ElementTree.fromstring(data)
+                    assert root.attrib["width"] == "297mm"
+                    assert "3000 × 2000 × 1000" in "".join(root.itertext())
+                if i == 5:
+                    assert b"53760" in data and b"revision 1" in data
+                if i == 6:
+                    assert data.startswith(b"\x89PNG\r\n\x1a\n")
+            click("fresh")
+            node("import").set_input_files(
+                {"name": "bench.json", "mimeType": "application/json", "buffer": backup}
+            )
+            expect(node("analysis")).to_contain_text("mass kg · 53760")
+            page.wait_for_function(
+                "async()=>!!(await navigator.serviceWorker.getRegistration('/studio/assets/'))?.active"
+            )
+            mobile = page.context.new_page()
+            mobile.set_viewport_size({"width": 390, "height": 844})
+            mobile.goto(page.url + "studio/assets/index.html")
+            expect(mobile.locator("#analysis")).to_contain_text("mass kg · 53760")
+            page.context.set_offline(True)
+            mobile.reload()
+            expect(mobile.locator("#status")).to_contain_text("Browser draft")
+            mobile.locator("#inspectToggle").tap()
+            mobile.get_by_label("Width m", exact=True).fill("2")
+            mobile.keyboard.press("Tab")
+            expect(mobile.locator("#analysis")).to_contain_text("mass kg · 35840")
+            mobile.reload()
+            expect(mobile.locator("#analysis")).to_contain_text("mass kg · 35840")
+            assert mobile.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert mobile.locator("#save").is_disabled()
+            page.context.set_offline(False)
             assert not errors
             browser.close()
         finally:

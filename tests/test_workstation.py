@@ -222,7 +222,19 @@ def test_local_adapter(protocol, tmp_path, monkeypatch):
             calls.append(data)
             msg = {"content": "42"}
             args = {"value": 42}
-            if "tools" in data:
+            if "create_box" in data["messages"][0]["content"]:
+                msg = {
+                    "content": json.dumps(
+                        {
+                            "operation": "create_box",
+                            "unit": "mm",
+                            "width": 3000,
+                            "height": 200,
+                            "depth": 2000,
+                        }
+                    )
+                }
+            elif "tools" in data:
                 msg = {
                     "tool_calls": [
                         {
@@ -258,9 +270,59 @@ def test_local_adapter(protocol, tmp_path, monkeypatch):
             assert request(port=80).status_code == 422
             for mode in ["tool", "text", "json"]:
                 assert request(model="test", mode=mode).json()["matched"]
-            assert len(calls) == 3 and all(
+            proposal = request(
+                model="test", mode="propose", objective="Box 3 by .2 by 2 m"
+            ).json()["change"]
+            original = scene()
+
+            def preview():
+                return client.post(
+                    "/studio/preview",
+                    json={
+                        "project": original.model_dump(),
+                        "layer": "a",
+                        "change": proposal,
+                        "identifier": "new",
+                    },
+                )
+
+            assert preview().json()["results"]["new"]["volume_m3"] == pytest.approx(1.2)
+            assert client.get("/studio/history").json() == []
+            original.layers[0].locked = True
+            assert preview().status_code == 422
+            assert len(calls) == 4 and all(
                 c["model"] == "test" and c["stream"] is False for c in calls
             )
         finally:
             gateway.shutdown()
             thread.join()
+
+
+def test_examples():
+    from pathlib import Path
+
+    from pitts.workstation import MATERIALS
+
+    examples = Path(__file__).resolve().parents[1] / "lab/studio/examples"
+    projects = {
+        p.stem: Project.model_validate_json(p.read_bytes())
+        for p in examples.glob("*.json")
+    }
+    assert set(projects) == {"shed", "layout", "facility", "riser", "platform"}
+    for project in projects.values():
+        stats = analyze(project)
+        assert len(stats["pairs"]) == math.comb(len(project.bodies), 2)
+        assert all(v["volume_m3"] > 0 for v in stats["results"].values())
+    p = projects["platform"]
+    assert properties(p.bodies[1])["mass_kg"] == 200
+    p.layers[0].visible = False
+    assert properties(p.bodies[0])["volume_m3"] == pytest.approx(0.6)
+    for material, density in MATERIALS.items():
+        data = p.bodies[0].model_dump() | {
+            "reference": "elements/1",
+            "density": density,
+            "material": material,
+        }
+        assert properties(Body(**data))["mass_kg"] == pytest.approx(0.6 * density)
+        with pytest.raises(ValueError):
+            Body(**(data | {"density": 1}))

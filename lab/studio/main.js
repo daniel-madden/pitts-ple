@@ -1,3 +1,7 @@
+import { measure } from "./offline.js";
+const detached = location.pathname === "/studio/assets/index.html";
+const draftKey = detached ? "pitts.detached" : "pitts.draft";
+import { drawing, markdown, schedule } from "./deliver.js";
 import { viewport } from "./view.js";
 const $ = (id) => document.getElementById(id),
   uid = () => crypto.randomUUID(),
@@ -11,6 +15,13 @@ const options = (node, values) =>
     ),
   );
 async function api(path, data) {
+  if (detached) {
+    if (path === "catalog")
+      return JSON.parse(localStorage.getItem("pitts.catalog"));
+    if (path === "history") return [];
+    if (path === "analyze") return measure(data, catalog);
+    throw Error("Requires the Python host");
+  }
   const r = await fetch(
     "/studio/" + path,
     data
@@ -40,7 +51,38 @@ function download(name, data) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 const json = (x) => JSON.stringify(x, null, 2);
-const catalog = await api("catalog");
+const catalog =
+  (await api("catalog")) ||
+  (await fetch("/studio/catalog")
+    .then((r) => r.json())
+    .then((c) => ({ ...c, extensions: [] })));
+if (!detached) {
+  localStorage.setItem(
+    "pitts.catalog",
+    JSON.stringify({ ...catalog, extensions: [] }),
+  );
+  if ("serviceWorker" in navigator)
+    navigator.serviceWorker
+      .register("/studio/assets/sw.js")
+      .catch(() => ($("draft").hidden = true));
+  else $("draft").hidden = true;
+} else {
+  for (const key of [
+    "save",
+    "fork",
+    "load",
+    "history",
+    "import",
+    "math",
+    "model",
+  ]) {
+    $(key).disabled = true;
+    $(key).title = "Requires the Python host";
+  }
+  $("draft").href = "/";
+  $("draft").textContent = "Back to host · transfer via JSON";
+  $("output").options[5].disabled = true;
+}
 const flags = {},
   links = catalog.extensions[0]?.views || {};
 for (const name of Object.keys(links))
@@ -161,7 +203,11 @@ function refresh(changed = true, reframe = false) {
       viewer?.update(p, selection, flags);
       if (reframe) viewer?.fit();
       analysis();
-      localStorage.setItem("pitts.draft", JSON.stringify({ p, dirty }));
+      localStorage.setItem(draftKey, JSON.stringify({ p, dirty }));
+      if (detached)
+        return log(
+          "Browser draft · volume and mass only · autosaved on device",
+        );
       log(
         (dirty ? "Unsaved" : "Revision " + p.revision) +
           " · " +
@@ -297,6 +343,21 @@ function render() {
         "checkbox",
         locked(b),
       );
+    field(
+      fields,
+      "Reference · 20 °C",
+      b.reference ? b.material : "",
+      (v) =>
+        edit(() => {
+          b.reference = v ? "elements/1" : null;
+          b.material = v || "Unknown";
+          b.density = catalog.materials[v] ?? null;
+          b.modulus_gpa = null;
+        }),
+      [["Custom", ""], ...Object.keys(catalog.materials)],
+      locked(b),
+    );
+    if (b.reference) fields.append(el("p", catalog.material_source));
     for (const [k, label] of Object.entries(map)) {
       const length = [
         "x",
@@ -325,6 +386,12 @@ function render() {
             if (["x", "y", "z"].includes(k) && flags.snap)
               v = Math.round(v * 10) / 10;
             if (length && v === null) v = 0;
+            if (k === "material") {
+              b.reference = null;
+              b.density = null;
+              b.modulus_gpa = null;
+            }
+            if (k === "density") b.reference = null;
             b[k] = v;
             if (round && k === "width") b.depth = v;
           }),
@@ -338,7 +405,12 @@ function render() {
 function analysis() {
   const b = active(),
     r = report?.results[b?.id];
-  $("note").textContent = report?.assumptions || "";
+  $("note").textContent = report
+    ? report.assumptions + " " + report.source
+    : "";
+  $("deps").textContent = Object.entries(report?.dependencies?.[b?.id] || {})
+    .map(([k, v]) => k + " ← " + v.join(", "))
+    .join(" · ");
   $("check").textContent = !report
     ? "Stale"
     : r?.within_limit == null
@@ -359,7 +431,7 @@ function analysis() {
               (v === null ? "unknown" : typeof v === "number" ? fmt(v) : v),
           )
           .join("\n");
-  if (r && selection.length === 2) {
+  if (r && !detached && selection.length === 2) {
     const pair = report.pairs.find((a) =>
       a.ids.every((id) => selection.includes(id)),
     );
@@ -417,6 +489,21 @@ async function historyList() {
     rows.map(([id, r, name]) => [name + " · r" + r, id + "/" + r]),
   );
 }
+$("examples").disabled = detached;
+$("examples").onchange = async () => {
+  const name = $("examples").value;
+  $("examples").selectedIndex = 0;
+  if (!name || !discard()) return;
+  try {
+    const source = await fetch(
+      "/studio/assets/examples/" + encodeURIComponent(name) + ".json",
+    );
+    const data = await api("analyze", await source.json());
+    start({ ...data.inputs, id: uid(), revision: 0 }, true);
+  } catch {
+    log("Example unavailable");
+  }
+};
 const discard = () => !dirty || confirm("Discard unsaved changes?");
 $("fresh").onclick = () => {
   if (discard()) start(blank());
@@ -468,20 +555,20 @@ $("export").onclick = () => {
       case 1:
         return download("analysis.json", json(report));
       case 2:
+        return download("quantities.csv", schedule(p, report));
+      case 4:
         return download(
-          "quantities.csv",
-          [
-            "id,kind,volume_m3,mass_kg",
-            ...p.bodies.map((b) =>
-              [
-                b.id,
-                b.kind,
-                report.results[b.id].volume_m3,
-                report.results[b.id].mass_kg,
-              ].join(","),
-            ),
-          ].join("\r\n"),
+          "concept-r" + p.revision + ".svg",
+          drawing(p, selection),
         );
+      case 5:
+        return download("calculation.md", markdown(p, report));
+      case 6:
+        if (!viewer) throw Error("WebGL required");
+        document
+          .querySelector("canvas")
+          .toBlob((data) => download("concept-r" + p.revision + ".png", data));
+        return;
       case 3:
         if (viewer) return download("visible-mm.stl", viewer.stl());
         throw Error("WebGL required");
@@ -556,8 +643,79 @@ function settings() {
   };
 }
 $("config").onclick = () => download("model.json", json(settings()));
-let attempt = 0;
+let attempt = 0,
+  candidate;
+function cancelProposal() {
+  candidate = null;
+  attempt++;
+  $("approve").disabled = true;
+  $("finding").textContent = "";
+}
+$("proposal").oninput =
+  $("objective").oninput =
+  $("models").onclose =
+    cancelProposal;
+$("suggest").onclick = async () => {
+  cancelProposal();
+  const n = attempt;
+  $("proposal").value = "";
+  try {
+    const r = await api("models", {
+      ...settings(),
+      mode: "propose",
+      objective: $("objective").value,
+    });
+    if (n === attempt) $("proposal").value = json(r.change);
+  } catch (e) {
+    if (n === attempt) $("finding").textContent = e.message;
+  }
+};
+$("previewBox").onclick = async () => {
+  cancelProposal();
+  const n = attempt,
+    revision = sequence;
+  try {
+    const layer = p.layers.find((l) => l.visible && !l.locked);
+    if (!layer || !report)
+      throw Error("Show and unlock a layer and resolve stale inputs");
+    const id = uid();
+    const r = await api("preview", {
+      change: JSON.parse($("proposal").value),
+      project: p,
+      identifier: id,
+      layer: layer.id,
+    });
+    if (n !== attempt || revision !== sequence) return;
+    const b = r.inputs.bodies.at(-1);
+    candidate = { revision, b };
+    $("finding").textContent =
+      layer.name +
+      " · " +
+      [b.width, b.height, b.depth].join(" × ") +
+      " m at " +
+      [0, b.y, 0].join(", ") +
+      " m · " +
+      fmt(r.results[id].volume_m3) +
+      " m³ · " +
+      r.pairs.filter((a) => a.ids.includes(id) && a.possible_overlap).length +
+      " possible overlaps";
+    $("approve").disabled = false;
+  } catch (e) {
+    $("finding").textContent = e.message;
+  }
+};
+$("approve").onclick = () => {
+  if (!candidate || candidate.revision !== sequence) return cancelProposal();
+  const b = candidate.b;
+  edit(() => {
+    p.bodies.push(b);
+    selection = [b.id];
+  });
+  $("models").close();
+};
+
 function disconnect() {
+  cancelProposal();
   attempt++;
   $("ids").replaceChildren();
   $("message").textContent = "Disconnected";
@@ -588,7 +746,9 @@ for (const id of ["discover", "probe"])
   };
 await historyList();
 try {
-  const draft = JSON.parse(localStorage.getItem("pitts.draft"));
+  const draft = JSON.parse(
+    localStorage.getItem(draftKey) || localStorage.getItem("pitts.draft"),
+  );
   start((await api("analyze", draft.p)).inputs, draft.dirty);
 } catch {
   const sample = blank();

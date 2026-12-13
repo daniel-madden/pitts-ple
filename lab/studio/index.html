@@ -4,6 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>PITTS · Engineering</title>
+  <link rel="manifest" href="/studio/assets/app.webmanifest" />
   <link rel="stylesheet" href="/studio/assets/style.css" />
   <header>
     <strong>◩ PITTS</strong
@@ -18,7 +19,10 @@
       <option>Project JSON</option>
       <option>Analysis JSON</option>
       <option>Quantities CSV</option>
-      <option>Visible STL (mm)</option></select
+      <option>Visible STL (mm)</option>
+      <option>Selected drawings SVG</option>
+      <option>Calculation report MD</option>
+      <option>Viewport PNG</option></select
     ><button id="export">Export</button
     ><label class="file"
       >Import<input type="file" id="import" accept=".json"
@@ -52,6 +56,16 @@
   </nav>
   <main>
     <aside id="left">
+      <label
+        >Examples<select id="examples">
+          <option value="">Choose…</option>
+          <option value="shed">Shed</option>
+          <option value="platform">Platform</option>
+          <option value="riser">Riser</option>
+          <option value="layout">Cabinet</option>
+          <option value="facility">Facility</option>
+        </select></label
+      >
       <h2>Project layers</h2>
       <button id="newLayer">+ Layer</button>
       <div id="tree"></div>
@@ -68,6 +82,10 @@
       <div id="fields"></div>
       <h2>Analysis · SI</h2>
       <div id="analysis"></div>
+      <details>
+        <summary>Dependencies</summary>
+        <div id="deps"></div>
+      </details>
       <p id="note"></p>
     </aside>
   </main>
@@ -75,6 +93,7 @@
     <output id="status" role="status">Loading engine…</output
     ><button id="math">Calculations</button
     ><button id="model">Models · offline</button
+    ><a id="draft" href="/studio/assets/index.html">Offline draft</a
     ><span>Review required · $0.000</span>
   </footer>
   <dialog id="tools">
@@ -95,8 +114,9 @@
     <form method="dialog"><button>Close</button></form>
     <h2>Local capability check</h2>
     <p>
-      Only operator-approved, network-isolated runtimes. Fixed prompts only. No
-      project data sent.
+      Only operator-approved, network-isolated runtimes. Checks use fixed
+      prompts. Propose sends only your instruction to the approved runtime.
+      Review all dimensions.
     </p>
     <select id="protocol" aria-label="Protocol">
       <option>ollama</option>
@@ -112,6 +132,17 @@
     ><button id="probe">Run check</button
     ><button id="disconnect">Disconnect</button
     ><button id="config">Export settings</button><output id="message"></output>
+    <h2>Box proposal · one operation</h2>
+    <label
+      >Instruction<input
+        id="objective"
+        maxlength="512"
+        placeholder="3 m wide, 2 m deep, 0.2 m high" /></label
+    ><button id="suggest">Propose locally</button>
+    <label>Operation JSON<textarea id="proposal" rows="4"></textarea></label>
+    <button id="previewBox">Preview</button
+    ><button id="approve" disabled>Apply to draft</button>
+    <output id="finding"></output>
   </dialog>
   <script type="module" src="/studio/assets/main.js"></script>
 </html>

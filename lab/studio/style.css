@@ -242,3 +242,25 @@ dialog::backdrop {
     top: 48px;
   }
 }
+footer a {
+  color: #bcf7ed;
+}
+#deps {
+  overflow-wrap: anywhere;
+}
+#analysis {
+  white-space: pre-line;
+}
+.file {
+  position: relative;
+}
+textarea {
+  max-width: 65%;
+}
+header,
+nav,
+footer,
+main {
+  min-width: 0;
+  max-width: 100vw;
+}
