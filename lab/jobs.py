@@ -1,8 +1,11 @@
+import hashlib
 import json
+import platform
 import threading
 import time
 import uuid
 from dataclasses import asdict
+from importlib.metadata import version
 
 from fastapi import HTTPException
 
@@ -14,6 +17,32 @@ from .environment import command
 
 lock = threading.Lock()
 active = {}
+
+
+def sources():
+    names = ["serve.py", "taskbridge.py", "requirements.txt", "submission.yaml"]
+
+    def snapshot(root, files):
+        hashes = {}
+        for name in files:
+            path = root / name
+            if path.resolve() != path or not path.is_file():
+                return None
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        return s.digest(hashes)
+
+    return {
+        "PITTS": snapshot(s.ROOT, [*names, "pitts/engine.py"]),
+        "minimal": snapshot(s.PLE / "sample_submissions/minimal", names),
+        "synthetic": snapshot(
+            s.ROOT,
+            ["lab/fixture.py", "lab/jobs.py", "pitts/engine.py", "lab/evidence.py"],
+        ),
+        "lock": snapshot(s.ROOT, ["uv.lock"]),
+        "platform": platform.system() + " " + platform.machine(),
+        "python": platform.python_version(),
+        "versions": {k: version(k) for k in ["fastapi", "pydantic", "httpx"]},
+    }
 
 
 def recover(namespace="run"):
@@ -40,6 +69,16 @@ def start(kind, config, work, namespace="run"):
             "events": [],
         }
 
+        if namespace == "run":
+            row.update(
+                schema=1,
+                environment=sources(),
+                purpose="registered" if config.get("experiment") else "exploratory",
+                finished=None,
+                billed_usd=None,
+                tool_usage=None,
+            )
+
         def persist():
             s.save(namespace, key, row)
 
@@ -61,7 +100,8 @@ def start(kind, config, work, namespace="run"):
                 with lock:
                     if stop.is_set():
                         row["state"] = "cancelled"
-                    row["seconds"] = round(time.time() - row["started"], 3)
+                    row["finished"] = time.time()
+                    row["seconds"] = round(row["finished"] - row["started"], 3)
                     try:
                         persist()
                     finally:
