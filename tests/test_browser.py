@@ -44,16 +44,15 @@ def test_journey(tmp_path, monkeypatch):
 
             expect(page.locator("#summary")).to_contain_text("Ready", timeout=15000)
             for name in (
-                "Overview",
                 "Setup",
-                "Tasks and Runs",
+                "Evaluation",
                 "Results",
-                "Research",
-                "Submission",
                 "Test Lab",
+                "Submission",
             ):
                 click(name)
                 expect(page.get_by_role("heading", level=1)).to_have_text(name)
+            click("Test Lab")
             expect(button("Run selection")).to_be_enabled(timeout=30000)
             click("Setup")
             page.locator("#hf").fill("test-only-canary")
@@ -68,7 +67,7 @@ def test_journey(tmp_path, monkeypatch):
             click("Save settings")
             expect(page.locator("output")).to_have_text("Settings saved")
             expect(button("Probe local tools")).to_be_disabled()
-            click("Tasks and Runs")
+            click("Evaluation")
             page.get_by_role("combobox", name="Harness", exact=True).select_option(
                 "minimal"
             )
@@ -84,7 +83,7 @@ def test_journey(tmp_path, monkeypatch):
             click("Run demonstration")
             expect(button("Cancel active job")).to_be_enabled()
             page.reload()
-            click("Tasks and Runs")
+            click("Evaluation")
             click("Cancel active job")
             expect(page.locator("#live")).to_contain_text("cancelled")
             page.get_by_label("Repair limit").fill("1")
@@ -93,7 +92,6 @@ def test_journey(tmp_path, monkeypatch):
             click("Results")
             page.locator("#history summary").first.click()
             expect(page.locator("#history")).to_contain_text("2400")
-            click("Research")
             page.get_by_role("combobox", name="Type", exact=True).select_option(
                 "Decision"
             )

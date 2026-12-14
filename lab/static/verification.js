@@ -94,5 +94,5 @@ async function refreshVV(){
  }
 }
 $('#vvRefresh').onclick=refreshVV
-$('#vvValidate').onclick=async()=>{await api('execute',{action:'validate'});show(2);await runs()}
-$('#vvRuntime').onclick=()=>{show(2);$('#plan').elements.action.value='check';$('#plan').requestSubmit()}
+$('#vvValidate').onclick=async()=>{await api('execute',{action:'validate'});show(1);await runs()}
+$('#vvRuntime').onclick=()=>{show(1);$('#plan').elements.action.value='check';$('#plan').requestSubmit()}
