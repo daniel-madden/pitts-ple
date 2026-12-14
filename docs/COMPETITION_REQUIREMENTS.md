@@ -31,3 +31,18 @@ Container and protocol limits:
 
 ## Standalone Source Staging
 `./scripts/entry.sh` stages committed standalone harness files (`serve.py`, `taskbridge.py`, `pitts/engine.py`, `requirements.txt`, `submission.yaml`, `LICENSE`) into a temporary Git repository and validates it with `kit validate`. It never writes `artifacts/` and is not itself a submission package; genuine official exports must come from `eval/run.py` on the evaluated commit.
+
+## Review register · 2026-12-14
+
+The earlier source review above is historical. On this pass the upstream HEAD matched the pin. The external PLE guide, coding-agent pages and Kaggle description and rules returned HTTP tunnel denials on both attempts. Resolve the live rules before declaring eligibility.
+
+| Source | Requirement and check | Evidence and unresolved questions |
+| --- | --- | --- |
+| [Guide](https://ple-bench.com/competition/guide), [coding agents](https://ple-bench.com/competition/agents), [agent instructions](https://ple-bench.com/agents.md) | Check approved agent conduct, stage rubric, writeup and deadline | Prior checklist only. Confirm all three required figures, cover and 2,000-word ceiling. |
+| [Kaggle rules](https://www.kaggle.com/competitions/physical-engineerings-last-exam/rules) and [description](https://www.kaggle.com/competitions/physical-engineerings-last-exam) | Resolve eligibility and Stage 2 scoring | Not independently accessible. Pinned docs/rules.md says hidden ranking will be announced. Do not infer a hidden frontier. |
+| Pinned kit/models.py, docs/models.md, docs/local-models.md and README | Check current model registry, gate isolation and sponsored declaration | Catalog parsed eleven models. Local-only declarations are not eligible for final submission. |
+| Pinned eval/README.md, eval/run.py and eval/dev_set.yaml | Check normalized scores, concurrency, model and judge identities and dataset revision | 29 public tasks. Results have one row per task. Unmeasured trials remain unknown in research. No actual development results. |
+| Pinned docs/artifacts.md and kit/artifacts.py | Run `kit artifacts <entry> --json` on the intended revision and inspect provenance separately from acceptance | Missing folder refused. Changed harness, older task trees and edited files may generate warnings. Internal status remains unresolved even if the kit accepts an entry with a warning. |
+| Pinned docs/rules.md and kit/README.md | Validate configuration and run full runtime checks when authorized | Configuration passed. Runtime and submission eligibility remain unestablished. |
+
+**Open model transition question.** Local development is supported. Replacing a local declaration with a sponsored model changes submission.yaml, which participates in the harness tree digest. The technical warning mechanism does not resolve whether a particular change is permitted for submission. Retain the original development model and judge, the unedited exporter manifest and the real final declaration. Obtain current organizer guidance or regenerate the full artifacts under an authorized compatible final configuration. Do not rewrite manifests.

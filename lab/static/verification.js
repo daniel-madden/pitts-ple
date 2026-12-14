@@ -45,13 +45,13 @@ $('#vvForm').onsubmit=e=>{
 }
 function vvEntry(row,previous){
  const node=el('details','')
- node.append(el('summary',row.kind+' · '+row.state+' · '+new Date(1000*row.started).toLocaleString()+' · '+row.commit.slice(0,8)))
+ node.append(el('summary',row.kind+' · '+row.state+' · '+new Date(1000*row.started).toLocaleString()+' · '+(row.commit||'unknown').slice(0,8)))
  if(row.qualification)node.append(el('pre',Object.entries(row.qualification).map(([k,v])=>k+' · '+v).join('\n')))
  const failed=r=>(r?.results||[]).filter(x=>['failed','survived','invalid','timed out'].includes(x.status)).map(x=>x.id)
  const ids=failed(row)
  if(previous){
   const prior=failed(previous)
-  node.append(el('p','Previous '+previous.commit.slice(0,8)+' · '+percent(previous.coverage)+' · '+JSON.stringify(previous.counts)+'\nNew failures: '+(ids.filter(k=>!prior.includes(k)).join(', ')||'none')+' · Resolved: '+(prior.filter(k=>row.results?.some(x=>x.id===k&&['passed','killed'].includes(x.status))).join(', ')||'none')))
+  node.append(el('p','Previous '+(previous.commit||'unknown').slice(0,8)+' · '+percent(previous.coverage)+' · '+JSON.stringify(previous.counts)+'\nNew failures: '+(ids.filter(k=>!prior.includes(k)).join(', ')||'none')+' · Resolved: '+(prior.filter(k=>row.results?.some(x=>x.id===k&&['passed','killed'].includes(x.status))).join(', ')||'none')))
  }
  node.append(el('pre',JSON.stringify(row.counts||{},null,2)+' · '+percent(row.coverage)+'\n'+JSON.stringify(row.resources||{})))
  for(const fmt of ['json','md']){

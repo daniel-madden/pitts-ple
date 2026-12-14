@@ -4,6 +4,7 @@ import os
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 import uuid
 from typing import Literal
@@ -143,6 +144,7 @@ def probe():
 
 
 class Plan(BaseModel, extra="forbid"):
+    experiment: str = Field("", pattern="^([a-f0-9]{32})?$")
     action: Literal[
         "build", "validate", "artifacts", "check", "evaluate", "regrade"
     ] = "evaluate"
@@ -160,6 +162,10 @@ class Plan(BaseModel, extra="forbid"):
 def plan(p):
     c = s.settings()
     blockers = []
+    if p.experiment:
+        from .evidence import guard
+
+        guard(p, c)
     info = catalog()
     if not info["tasks"]:
         blockers.append("Run scripts/upstream.sh with an unchanged pinned checkout")
@@ -167,7 +173,9 @@ def plan(p):
         raise HTTPException(422, "Invalid cohort")
     base = ["uv", "run", "python"]
     if p.action in ("validate", "artifacts"):
-        return base + ["-m", "kit", p.action, str(s.ROOT)], blockers
+        return base + ["-m", "kit", p.action, str(s.ROOT)] + (
+            ["--json"] if p.action == "artifacts" else []
+        ), blockers
     host = env.inspect()
     if host["Docker"].startswith("Start"):
         blockers.append(host["Docker"])
@@ -252,6 +260,9 @@ def execute(p):
     if blocked:
         raise HTTPException(409, " · ".join(blocked))
     c = s.settings()
+    from .evidence import guard
+
+    digest = guard(p, c) if p.experiment else None
     ref = uuid.uuid4().hex
     root = s.PLE / "runs"
     if root.is_symlink() or (
@@ -298,14 +309,17 @@ def execute(p):
             for a in args
         ]
         event("Starting official " + p.action)
-        with subprocess.Popen(
-            cmd,
-            cwd=s.PLE,
-            env=child,
-            start_new_session=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        ) as proc:
+        with (
+            tempfile.TemporaryFile() as receipt,
+            subprocess.Popen(
+                cmd,
+                cwd=s.PLE,
+                env=child,
+                start_new_session=True,
+                stdout=receipt if p.action == "artifacts" else subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            ) as proc,
+        ):
             end = time.monotonic() + p.minutes * 60
             completed = set()
             last_poll = 0
@@ -330,13 +344,23 @@ def execute(p):
                         proc.wait(15)
                     except subprocess.TimeoutExpired:
                         os.killpg(proc.pid, signal.SIGKILL)
-                    return {"ok": False}
+                    return {
+                        "ok": False,
+                        "executed": cmd,
+                        "reason": "cancelled" if stop.is_set() else "timeout",
+                    }
             event(f"Official {p.action} exit {proc.returncode}")
             result = {
                 "ok": proc.returncode == 0,
                 "exit": proc.returncode,
                 "executed": cmd,
             }
+            if p.action == "artifacts":
+                receipt.seek(0)
+                result["artifacts"] = artifact_summary(
+                    json.loads(receipt.read(2_000_000)), catalog()["tasks"]
+                )
+                event(result["artifacts"]["assessment"])
             if p.action == "check":
                 path = workdir / "check.json"
                 if (
@@ -352,19 +376,35 @@ def execute(p):
                     result["ok"] = False
             if p.action in ("evaluate", "regrade"):
                 result["ref"] = p.previous if p.action == "regrade" else ref
-                result["measurement"] = read_result(
-                    root / result["ref"], catalog()["tasks"]
-                )
+                try:
+                    result["measurement"] = read_result(
+                        root / result["ref"], catalog()["tasks"]
+                    )
+                except (KeyError, ValueError, TypeError, OSError, RecursionError):
+                    event("Invalid or unavailable evaluator results")
+                    return {**result, "ok": False, "reason": "invalid results"}
                 if p.action == "evaluate" and set(
                     result["measurement"]["tasks"]
                 ) != set(p.tasks):
-                    raise ValueError("cohort mismatch")
+                    event("Unexpected or missing cohort members")
+                    result["ok"] = False
+                m = result["measurement"]
+                if (
+                    m["score"] is None
+                    or m["agent"] != "openai-compatible/" + c["agent"]
+                    or m["judge"] != c["judge"]
+                ):
+                    event(
+                        "Incomplete measurement or unexpected evaluator model identity"
+                    )
+                    result["ok"] = False
             return result
 
     return jobs.start(
         "PLE · " + p.action,
         {
             **p.model_dump(),
+            "design_digest": digest,
             "models": c,
             "clean": not env.command("git", "status", "--porcelain"),
             "command": args,
@@ -400,4 +440,56 @@ def stage_summary(doc):
         "ready": doc.get("ready") is True,
         "untested_count": len(doc.get("untested", [])),
         "unready": bool(doc.get("unready")),
+    }
+
+
+def artifact_summary(doc, known):
+    """Allowlist the official --json receipt. Never persist filenames or logs."""
+    rows = doc["tasks"]
+    if (
+        doc["format"] != 1
+        or len(rows) != len(known)
+        or {r["id"] for r in rows} != set(known)
+    ):
+        raise ValueError("Unexpected artifact cohort")
+    provenance = doc["provenance"]
+    codes = {
+        "manifest": {"ok", "invalid", "missing"},
+        "harness": {"same", "changed", "docs-only"},
+        "dev_set": {"same", "other"},
+    }
+    flags = {
+        k: provenance.get(k) if provenance.get(k) in allowed else "unknown"
+        for k, allowed in codes.items()
+    }
+    inventory = {}
+    for row in rows:
+        if row["status"] not in ("ok", "empty", "refused", "missing") or any(
+            type(row[k]) is not int or row[k] < 0 for k in ("files", "bytes")
+        ):
+            raise ValueError("Unexpected artifact metadata")
+        inventory[row["id"]] = {k: row[k] for k in ("files", "bytes", "status")}
+    warnings = len(doc["warnings"]) + sum(len(r["warnings"]) for r in rows)
+    usable = sum(r["status"] == "ok" for r in rows)
+    consistent = (
+        doc["accepted"] is True
+        and doc["unreadable"] is False
+        and not doc["problems"]
+        and not warnings
+        and usable == len(known) == 29
+        and flags == {"manifest": "ok", "harness": "same", "dev_set": "same"}
+        and provenance.get("edited") == []
+        and all(r["edited"] is False for r in rows)
+    )
+    return {
+        **flags,
+        "tasks": inventory,
+        "warnings": warnings,
+        "accepted": doc["accepted"] is True,
+        "assessment": f"{usable}/{len(known)} usable · "
+        + (
+            "matching receipt, review required"
+            if consistent
+            else "provenance or coverage unresolved"
+        ),
     }

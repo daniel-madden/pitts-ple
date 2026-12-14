@@ -332,7 +332,7 @@ def test_synthetic_result_pipeline(tmp_path, monkeypatch):
     producer = """import json,pathlib,sys,time
 p=pathlib.Path(sys.argv[1])
 p.mkdir()
-(p/'results.json').write_text(json.dumps({'model':'example','judge_model':'judge','complete':True,'score':0,'tasks':[{'id':'a','score':0,'kind':'ok','measured':True}]}))
+(p/'results.json').write_text(json.dumps({'model':'openai-compatible/example','judge_model':'judge','complete':True,'score':0,'tasks':[{'id':'a','score':0,'kind':'ok','measured':True}]}))
 time.sleep(.6)
 """
     monkeypatch.setattr(
@@ -380,6 +380,12 @@ def test_route_inventory():
         "api/probe",
         "api/plan",
         "api/execute",
+        "api/evidence",
+        "api/evidence/design",
+        "api/evidence/launch/{key}",
+        "api/evidence/reproduce/{key}",
+        "api/evidence/review",
+        "api/evidence/package/{key}",
         "api/notes",
         "api/research",
         "api/report",

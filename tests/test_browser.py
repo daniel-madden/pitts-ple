@@ -34,6 +34,9 @@ def test_journey(tmp_path, monkeypatch):
             page.set_default_timeout(7500)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on(
+                "response", lambda r: errors.append(r.url) if r.status >= 500 else None
+            )
             page.goto("http://127.0.0.1:" + str(sock.getsockname()[1]))
 
             def button(name):
@@ -101,7 +104,23 @@ def test_journey(tmp_path, monkeypatch):
             with page.expect_download() as doc:
                 page.get_by_text("Markdown", exact=True).click()
             assert "independent observation" in doc.value.path().read_text()
+            click("Evaluation")
+            click("Register and run synthetic pair")
+            expect(page.locator("#studies")).to_contain_text("3 pairs", timeout=12000)
+            page.get_by_text("Paired task differences", exact=True).click()
+            expect(page.locator("#studies table")).to_contain_text("resistant")
+            with page.expect_download() as archive:
+                page.get_by_text("Export this experiment", exact=True).click()
+            import zipfile
+
+            with zipfile.ZipFile(archive.value.path()) as package:
+                assert "comparisons.csv" in package.namelist()
+            click("Reproduce experiment")
+            expect(page.locator(".study")).to_have_count(2, timeout=12000)
+            expect(page.locator(".study").first).to_contain_text("replay of")
             click("Submission")
+            page.locator("#draft").fill("audit " * 2001)
+            expect(page.locator("#words")).to_contain_text("shorten")
             expect(page.locator("#checks")).to_contain_text("Not established")
             click("Test Lab")
             page.locator("#vvSuite").select_option("scenario")

@@ -67,3 +67,5 @@ The standalone competition harness (`serve.py`, `taskbridge.py`, `pitts/engine.p
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+See [the reproducible research workflow](docs/RESEARCH_EVIDENCE.md) for the paired synthetic demonstration, controlled development plans, evidence archives and limitations.

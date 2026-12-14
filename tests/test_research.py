@@ -49,3 +49,47 @@ def test_parser(tmp_path):
     path.symlink_to(other)
     with pytest.raises(ValueError):
         read_result(tmp_path, ["test"])
+
+
+def test_seal(tmp_path, monkeypatch):
+    from fastapi import HTTPException
+
+    from lab import storage as s
+
+    monkeypatch.setattr(s, "HOME", tmp_path)
+    s.init()
+    for state in ("running", "failed"):
+        s.save("run", "id", {"state": state})
+    with pytest.raises(HTTPException):
+        s.save("run", "id", {"state": "complete"})
+    assert s.records("run") == [{"state": "failed"}]
+    with s.db() as db:
+        db.execute("UPDATE records SET value='{}'")
+        db.commit()
+    with pytest.raises(HTTPException):
+        s.records("run")
+
+
+def test_ambiguous_results(tmp_path):
+    path = tmp_path / "results.json"
+    row = {"id": "a", "score": 0, "kind": "ok", "measured": True}
+    doc = {
+        "tasks": [row],
+        "complete": True,
+        "score": 0,
+        "model": "m",
+        "judge_model": "j",
+    }
+    for invalid in [
+        dict(doc, unmeasured=["a"]),
+        dict(doc, tasks=[row, row]),
+        dict(doc, score=1),
+        dict(doc, tasks=[dict(row, measured=False)]),
+        dict(doc, tasks=[dict(row, seconds=-1)]),
+    ]:
+        path.write_text(json.dumps(invalid))
+        with pytest.raises(ValueError):
+            read_result(tmp_path, ["a"])
+    path.write_text('{"score":0,' + json.dumps(doc)[1:])
+    with pytest.raises(ValueError):
+        read_result(tmp_path, ["a"])

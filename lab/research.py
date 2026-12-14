@@ -30,7 +30,20 @@ def read_result(folder, known):
         or path.stat().st_size > 5_000_000
     ):
         raise ValueError
-    doc = json.loads(path.read_text())
+
+    def unique(pairs):
+        if len(pairs) != len(dict(pairs)):
+            raise ValueError("duplicate field")
+        return dict(pairs)
+
+    def invalid(_):
+        raise ValueError("non-finite value")
+
+    doc = json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=unique,
+        parse_constant=invalid,
+    )
 
     def score(value):
         if type(value) not in (int, float) or not 0 <= value <= 1:
@@ -64,7 +77,13 @@ def read_result(folder, known):
             type(v) is not int or v < 0 for v in tokens.values()
         ):
             raise ValueError
+        seconds = item.get("seconds")
+        if seconds is not None and (
+            type(seconds) not in (float, int) or not 0 <= seconds < float("inf")
+        ):
+            raise ValueError("invalid duration")
         rows[key] = {
+            "seconds": seconds,
             "score": score(item["score"]) if item["measured"] is True else None,
             "kind": label(item["kind"]),
             "tokens": {
@@ -73,6 +92,12 @@ def read_result(folder, known):
                 if type(tokens.get(k)) is int and tokens[k] >= 0
             },
         }
+    if doc["complete"] and any(t["score"] is None for t in rows.values()):
+        raise ValueError("contradictory completeness")
+    if "unmeasured" in doc and sorted(doc["unmeasured"]) != sorted(
+        k for k, t in rows.items() if t["score"] is None
+    ):
+        raise ValueError("contradictory missing tasks")
     if not rows:
         raise ValueError
     complete = doc["complete"] is True and all(
