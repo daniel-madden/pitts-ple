@@ -19,6 +19,7 @@ def db():
 
 def init():
     with db() as c:
+        journal(c)
         c.execute(
             "CREATE TABLE IF NOT EXISTS records(kind TEXT,id TEXT,value TEXT,PRIMARY KEY(kind,id))"
         )
@@ -43,7 +44,6 @@ def save(kind, key, data):
     with db() as c:
         c.execute("BEGIN IMMEDIATE")
         if kind in ("run", "design", "review"):
-            journal(c)
             if c.execute(
                 "SELECT 1 FROM seals WHERE kind=? AND id=?", (kind, key)
             ).fetchone():
@@ -69,7 +69,6 @@ def records(kind):
             )
         )
         if kind in ("run", "design", "review"):
-            journal(c)
             for key, checksum in c.execute(
                 "SELECT id,checksum FROM seals WHERE kind=?", (kind,)
             ):

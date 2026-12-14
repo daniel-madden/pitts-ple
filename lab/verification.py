@@ -27,7 +27,7 @@ SUITES = {
     "unit": ["engine", "research"],
     "property": ["property"],
     "stateful": ["stateful"],
-    "integration": ["lab", "eval", "integration"],
+    "integration": ["lab", "eval", "integration", "evidence"],
     "protocol": ["protocol", "contract"],
     "simulation": ["simulation"],
     "engineering": ["engineering"],

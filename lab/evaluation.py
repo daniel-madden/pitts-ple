@@ -143,6 +143,7 @@ def probe():
 
 
 class Plan(BaseModel, extra="forbid"):
+    experiment: str = Field("", pattern="^([a-f0-9]{32})?$")
     action: Literal[
         "build", "validate", "artifacts", "check", "evaluate", "regrade"
     ] = "evaluate"
@@ -160,6 +161,10 @@ class Plan(BaseModel, extra="forbid"):
 def plan(p):
     c = s.settings()
     blockers = []
+    if p.experiment:
+        from .evidence import guard
+
+        guard(p, c)
     info = catalog()
     if not info["tasks"]:
         blockers.append("Run scripts/upstream.sh with an unchanged pinned checkout")
@@ -252,6 +257,9 @@ def execute(p):
     if blocked:
         raise HTTPException(409, " · ".join(blocked))
     c = s.settings()
+    from .evidence import guard
+
+    digest = guard(p, c) if p.experiment else None
     ref = uuid.uuid4().hex
     root = s.PLE / "runs"
     if root.is_symlink() or (
@@ -358,13 +366,25 @@ def execute(p):
                 if p.action == "evaluate" and set(
                     result["measurement"]["tasks"]
                 ) != set(p.tasks):
-                    raise ValueError("cohort mismatch")
+                    event("Unexpected or missing cohort members")
+                    result["ok"] = False
+                m = result["measurement"]
+                if (
+                    m["score"] is None
+                    or m["agent"] != "openai-compatible/" + c["agent"]
+                    or m["judge"] != c["judge"]
+                ):
+                    event(
+                        "Incomplete measurement or unexpected evaluator model identity"
+                    )
+                    result["ok"] = False
             return result
 
     return jobs.start(
         "PLE · " + p.action,
         {
             **p.model_dump(),
+            "design_digest": digest,
             "models": c,
             "clean": not env.command("git", "status", "--porcelain"),
             "command": args,

@@ -35,6 +35,7 @@ async function runs(){
  const rows=await api('runs'), active=rows.find(r=>r.state==='running')
  const measured=rows.filter(r=>r.measurement);grid('#progress',{'Active job':active?.id||'None','Latest local PLE preview':measured.find(r=>r.measurement.score!=null)?.measurement.score,'Measured tasks':new Set(measured.flatMap(r=>Object.entries(r.measurement.tasks).filter(([,v])=>v.score!=null).map(([k])=>k))).size})
  if(!active)research()
+ if(!active)await studies(rows)
  if(!active)submission()
  $('#demo').disabled=!!active
  $('#cancel').disabled=!active
@@ -50,7 +51,7 @@ async function runs(){
 }
 function describe(r){return [r.kind,r.state,r.id.slice(0,8),new Date(r.started*1000).toLocaleString(),(r.seconds??Math.floor(Date.now()/1000-r.started))+' s',...r.events].join(' · ')}
 $('#demo').onclick=async()=>{await api('demo?limit='+Number($('#limit').value),{});await runs()}
-runs()
+window.addEventListener('DOMContentLoaded',runs)
 setInterval(()=>{if(!$('#cancel').disabled)runs()},700)
 
 function renderSetup(tasks,c,dataset,allowed,models){
@@ -74,6 +75,7 @@ $('#plan').onsubmit=async e=>{
  e.preventDefault()
  $('#execute').disabled=true
  const f=new FormData(e.target), data={...Object.fromEntries(f),tasks:f.getAll('tasks'),export:f.has('export'),cancel_test:f.has('cancel_test')}
+ data.rebuild=f.has('rebuild'); data.no_smoke=f.has('no_smoke')
  const {command,blocked}=await api('plan',data)
  $('#preview').textContent=[command.join(' '),...blocked].join('\n')
  $('#execute').disabled=!!blocked.length

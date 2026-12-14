@@ -62,7 +62,7 @@ def start(kind, config, work, namespace="run"):
             "id": key,
             "kind": kind,
             "config": config,
-            "commit": command("git", "rev-parse", "HEAD"),
+            "commit": command("git", "rev-parse", "HEAD") or None,
             "upstream": command("git", "rev-parse", "HEAD", cwd=s.PLE),
             "started": time.time(),
             "state": "running",

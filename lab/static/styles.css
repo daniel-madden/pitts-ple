@@ -2,3 +2,8 @@
 textarea,img{width:100%}article{white-space:pre-wrap}select[multiple]{width:min(700px,70vw)}a[hidden]{display:none}
 
 fieldset{border:1px solid #354863;margin:12px 0;min-width:0}details{padding:12px 0;border-top:1px solid #354863;overflow-wrap:anywhere}details details{margin-left:16px}summary{cursor:pointer}#vvRows p{white-space:pre-wrap}#caseBox{max-width:100%;grid-template-columns:minmax(0,1fr)}#vvProgress{background:#0a121f;padding:16px;border-left:3px solid #549dff}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #99ccff}label,select{min-width:0;max-width:100%}@media(max-width:640px){section{padding:12px}label{display:grid}button,a{display:inline-block;margin-bottom:6px}select[multiple]{width:100%}}
+
+#steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px}#steps button{border-radius:22px;font-size:13px;background:#192941;color:#bed9ff;padding:6px 13px}#steps button:hover{background:#254876}
+.study{border-left:3px solid #82b5ff;padding:12px 18px;background:#101724;margin:16px 0;overflow-wrap:anywhere}
+.study h3{margin:6px 0}.study a,.study button{display:inline-block;margin:8px 8px 0 0}.study details{overflow:auto}.study td{padding:6px 10px;font-variant-numeric:tabular-nums}
+.study label,#design details label{display:grid;max-width:100%}.study pre{max-height:340px;overflow:auto}
