@@ -1,13 +1,12 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PITTS Engineering Lab</title><link rel="stylesheet" href="/static/styles.css">
-<header><a href="/">← Engineering</a><strong>◩ &nbsp; PITTS <small>Engineering Lab</small></strong><span>LOCAL &nbsp; / &nbsp; $0.000 authorized</span></header>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PITTS · PLE Competition Lab</title><link rel="stylesheet" href="/static/styles.css">
+<header><strong>◩ &nbsp; PITTS <small>PLE Competition Lab</small></strong><span>LOCAL &nbsp; / &nbsp; $0.000 authorized</span></header>
 <nav></nav><main><h1></h1><output role="status"></output>
-<section id="overview"><h2>Workspace</h2><div id="summary"></div><div id="progress"></div><button id="next">Review setup →</button></section>
-<section id="setup"><h2>Application host</h2><div id="host"></div><h2>Dataset · Hugging Face</h2><label>Read token · held in memory only<input type="password" id="hf" autocomplete="off" placeholder="Or use HF_TOKEN"></label> <button id="verify">Verify access</button> <span id="auth"></span>
+<section id="setup"><h2>Competition readiness</h2><div id="summary"></div><div id="progress"></div><button id="next">Open evaluation →</button>
+<h2>Application host</h2><div id="host"></div><h2>Dataset · Hugging Face</h2><label>Read token · held in memory only<input type="password" id="hf" autocomplete="off" placeholder="Or use HF_TOKEN"></label> <button id="verify">Verify access</button> <span id="auth"></span>
 <h2>Development models</h2><p>Loopback OpenAI-compatible gates only. Personal and sponsored profiles are recorded for CLI use. No metered calls.</p>
 <form id="settings"><label>Profile<select name="mode"><option>offline</option><option>self-hosted</option><option>personal</option><option>sponsored</option></select></label>
 <label>Agent port<input type="number" name="agent_port" value="8090"></label><label>Judge port<input type="number" name="judge_port" value="8090"></label><label>Agent identifier<input name="agent"></label><label>Judge identifier<input name="judge"></label><button>Save settings</button></form><button id="probe" disabled>Probe local tools</button> <span id="why"></span><h2>Budget</h2>Paid inference disabled · $0.000</section>
-<section id="tasks"><h2>Offline · synthetic cistern</h2>Mocked responses · no benchmark score or API usage.<p><label>Repair limit<input id="limit" type="number" min="0" max="5" value="2"></label> <button id="demo">Run demonstration</button> <button id="cancel" disabled>Cancel active job</button></p><pre id="live"></pre>
-<h2>Official evaluator</h2><p id="profile"></p><form id="plan">
+<section id="evaluation"><h2>Official evaluator</h2><p id="profile"></p><form id="plan">
 <label>Operation<select name="action"><option>evaluate</option><option>check</option><option>build</option><option>regrade</option><option>validate</option><option>artifacts</option></select></label>
 <label>Harness<select name="harness"><option>PITTS</option><option>minimal</option></select></label>
 <label>Parallel tasks<input name="parallel" type="number" min="1" max="29" value="1"></label>
@@ -17,11 +16,14 @@
 <label>Export to separate run entry<input type="checkbox" name="export"></label>
 <label>Force rebuild<input type="checkbox" name="rebuild"></label><label>Skip smoke (partial check)<input type="checkbox" name="no_smoke"></label><label>Kit cancellation test<input type="checkbox" name="cancel_test"></label>
 <p>Validation and artifact review always inspect the current PITTS checkout. One evaluation per selected task. Estimated provider charge for verified local gates $0. Billing unknown.</p>
-<button>Run preflight</button></form><pre id="preview"></pre><button id="execute" disabled>Execute reviewed command</button></section><section id="results"><h2>Matched evaluations</h2><select aria-label="Comparable cohort" id="group"></select> <select id="metric" aria-label="Metric"><option>scores</option><option>tasks</option><option>seconds</option><option>tokens</option><option>failures</option></select>
-<p id="cost"></p><img hidden alt="Matched evaluation chart" id="chart"><p><a hidden id="svg" download="figure.svg">Download SVG</a></p><h2>Run history</h2><div id="history"></div></section><section id="research"><h2>Evidence notebook</h2><form id="notes"><label>Writeup category<select name="category" id="rubric"></select></label>
+<button>Run preflight</button></form><pre id="preview"></pre><button id="execute" disabled>Execute reviewed command</button>
+<h2>Offline · synthetic cistern</h2>Mocked responses · no benchmark score or API usage.<p><label>Repair limit<input id="limit" type="number" min="0" max="5" value="2"></label> <button id="demo">Run demonstration</button> <button id="cancel" disabled>Cancel active job</button></p><pre id="live"></pre></section>
+<section id="results"><h2>Matched evaluations</h2><select aria-label="Comparable cohort" id="group"></select> <select id="metric" aria-label="Metric"><option>scores</option><option>tasks</option><option>seconds</option><option>tokens</option><option>failures</option></select>
+<p id="cost"></p><img hidden alt="Matched evaluation chart" id="chart"><p><a hidden id="svg" download="figure.svg">Download SVG</a></p><h2>Run history</h2><div id="history"></div>
+<h2>Evidence notebook</h2><form id="notes"><label>Writeup category<select name="category" id="rubric"></select></label>
 <label>Type<select name="topic"><option>Hypothesis</option><option>Configuration</option><option>Observation</option><option>Failure</option><option>Counterevidence</option><option>Decision</option><option>Limitation</option><option>Note</option></select></label>
 <p>Keep secrets and restricted material out of notes. Cite the relevant run ID.</p><textarea name="body" rows="4" required maxlength="4000" aria-label="Research note"></textarea>
-<p><button>Record note</button> <a href="/api/report">Markdown</a> <a href="/api/csv">Official run CSV</a></p></form><div id="notebook"></div></section><section id="submission"><h2>Repository inspection</h2><div id="checks"></div><button id="validate">Validate configuration</button> <button id="artifacts">Review artifacts</button><pre id="kit"></pre><h2>Sponsored target</h2><label>Approved model<select id="models"></select></label> <a id="target" hidden>Download proposed submission.yaml</a><p>Review the downloaded file before replacing the repository configuration. Preserve official development manifests. Recheck the final commit and run the sponsored smoke test only with authorization.</p><h2>Writeup evidence</h2><div id="evidence"></div></section>
+<p><button>Record note</button> <a href="/api/report">Markdown</a> <a href="/api/csv">Official run CSV</a></p></form><div id="notebook"></div></section>
 <section id="vvql">
 <h2>Verification, Validation and Qualification Lab</h2>
 <span>Internal evidence · scripted models · no paid inference</span>
@@ -49,4 +51,5 @@
 <h2>Official validation</h2><p id="vvOfficial"></p>
 <button id="vvValidate">Run Google configuration validator</button> <button id="vvRuntime">Review runtime prerequisites</button>
 </section>
+<section id="submission"><h2>Repository inspection</h2><div id="checks"></div><button id="validate">Validate configuration</button> <button id="artifacts">Review artifacts</button><pre id="kit"></pre><h2>Sponsored target</h2><label>Approved model<select id="models"></select></label> <a id="target" hidden>Download proposed submission.yaml</a><p>Review the downloaded file before replacing the repository configuration. Preserve official development manifests. Recheck the final commit and run the sponsored smoke test only with authorization.</p><h2>Writeup evidence</h2><div id="evidence"></div></section>
 </main><script src="/static/app.js"></script><script src="/static/verification.js"></script></html>

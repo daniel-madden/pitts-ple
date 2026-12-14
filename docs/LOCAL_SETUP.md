@@ -1,20 +1,65 @@
-# Local setup
-Clone with `git clone https://github.com/daniel-madden/pitts-ple.git`, enter pitts-ple and run ./scripts/setup.sh then ./scripts/start.sh. Use one process on loopback. Settings live under .lab. Run ./scripts/test.sh for offline tests.
+# Local setup (CachyOS / Linux)
 
-Run ./scripts/upstream.sh to prepare and validate the separate pinned Google checkout (default ../ple, override with absolute PLE_ROOT). Do not modify the sample. Install Docker Engine and start it, then run `uv tool install harbor==0.20.0 --with websockets`. Use a dedicated Linux evaluator host with sufficient disk and CPU per upstream eval/README.md.
-In Tasks and Runs, start the mocked cistern task. Set repairs to zero to retain the initial failure. Cancel a repeat before it finishes. Expand a result to inspect evidence.
+## 1. Install once
+On CachyOS (Arch-based Linux), ensure base prerequisites are installed:
+```bash
+sudo pacman -S --needed git python uv docker
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"   # log out/in once for group membership
+```
 
-## Optional evaluator
-On this Codex machine prepend /workspace/bin to PATH for the installed Harbor. Else use the installation above. In Setup enter a gated Hugging Face read token or export HF_TOKEN before launch, then Verify access. The check calls the dataset auth-check endpoint. Restart to clear in-memory credentials.
+Clone and initialize PITTS:
+```bash
+git clone https://github.com/daniel-madden/pitts-ple.git
+cd pitts-ple
+./scripts/setup.sh
+```
 
-Follow upstream docs/local-models.md to configure trusted self-hosted gates reachable by Docker, with no upstream metered fallback. Set MODEL_API_KEY and JUDGE_API_KEY in the launching shell, verify both are free and authorized for the data, then export PITTS_FREE_LOCAL=yes. For nondefault ports export PITTS_AGENT_PORT and PITTS_JUDGE_PORT to match the UI (default 8090). Choose self-hosted, save model IDs and loopback ports, and probe both. The test requires a structured function call. Check host resources (up to 6 CPUs and 16.25 GB per slot plus images). Start with kit check, then preflight a single task in Tasks and Runs. ENTRY and OUTPUT denote isolated folders under PLE_ROOT/runs. The harness source is copied unchanged for E0. Only development model settings change. Exports go to that temporary entry. Keep the entire external workspace private.
+## 2. Launch PITTS
+```bash
+./scripts/start.sh
+```
+On launch, `scripts/start.sh`:
+1. Checks for fast-forward updates if on a clean tracked branch (falls back gracefully when offline).
+2. Synchronizes frozen dependencies via `uv sync --frozen` (falls back to `--offline` if disconnected).
+3. Starts the local loopback server on `http://127.0.0.1:8765` and opens the competition interface automatically via `xdg-open` when a desktop session is active.
 
-For independently authorized CLI setups only, consult docs/models.md and eval/README.md in PLE_ROOT for MODEL_PROXY_URL/KEY or personal provider model_api and JUDGE_* settings. From PLE_ROOT use uv run python -m kit check <entry> --env-file <private-file> --cancel-test and uv run python eval/run.py <entry> --env-file <private-file> --tasks <id> --trials 1 --no-export. These operations can incur charges and are not authorized here.
+Set `PITTS_OFFLINE=1` to skip network checks, or `PITTS_NO_BROWSER=1` to skip opening a browser tab.
 
-## Submission review
-Run configuration and artifacts checks in Submission. Review the results for the clean commit. They are separate from runtime validation. After genuine development runs, follow upstream docs/artifacts.md to collect official exports without editing manifests. Preserve actual agent and judge provenance. Download a proposed sponsored submission.yaml from Submission, review and apply the model change only as permitted, then repeat the official checks. Inspect secrets manually. Prepare the Kaggle writeup and figures separately. Only the researcher publishes or submits.
+## 3. Official Evaluator Setup (Google PLE + Harbor)
+Prepare the pinned Google PLE checkout (default `../ple`, override with absolute `PLE_ROOT`):
+```bash
+./scripts/upstream.sh
+uv tool install harbor==0.20.0 --with websockets
+```
+Ensure `harbor` is on `PATH` (typically `~/.local/bin` on CachyOS).
 
-## VVQL
-Run ./scripts/test.sh after setup. For browser tests install Chromium or run .venv/bin/playwright install chromium. Test Lab is the seventh tab. It remains usable without an upstream checkout. The optional Docker resource probe is CLI-only. See TESTING.md. For the in-memory artifact contract after upstream setup, use ../ple/.venv/bin/python scripts/artifact_contract.py with PLE_ROOT pointing to that checkout.
+### Hugging Face dataset access
+In **Setup**, paste your Hugging Face read token (held in memory only) or export `HF_TOKEN` before launch, then click **Verify access**.
 
-The default view is now Engineering. Select Research to access Test Lab. To start engineering only run `PITTS_DISABLE_PLE=1 ./scripts/start.sh`. Local host access and setup for an already isolated inference server are described in [WORKSTATION.md](WORKSTATION.md). The offline draft URL after setup is http://127.0.0.1:8765/studio/assets/index.html .
+### Self-hosted local models ($0.000 spend)
+Follow `../ple/docs/local-models.md` to run a trusted local OpenAI-compatible server reachable from Docker (bind `0.0.0.0`, not only `127.0.0.1`, so verifier containers can reach it via the Docker bridge IP).
+```bash
+export MODEL_API_KEY=<local-key>
+export JUDGE_API_KEY=<local-key>
+export PITTS_FREE_LOCAL=yes
+export PITTS_AGENT_PORT=8090
+export PITTS_JUDGE_PORT=8090
+```
+In **Setup**, choose `self-hosted`, save model IDs and ports, and click **Probe local tools**. Then in **Evaluation**, preflight `check` and a single task (`Stage A` with `minimal`, `Stage B` with `PITTS`).
+
+### Independently authorized CLI runs
+Consult `../ple/docs/models.md` and `../ple/eval/README.md` for `MODEL_PROXY_URL`/`MODEL_PROXY_KEY` (Vertex AI proxy via `kit/model_proxy/start.sh`) or personal provider keys in a private `--env-file` outside the repository:
+```bash
+cd ../ple
+uv run python -m kit check ../pitts-ple --env-file local.env --cancel-test
+uv run python eval/run.py ../pitts-ple --env-file local.env --tasks <task-id> --trials 1 --no-export
+```
+Paid inference is disabled in the Lab UI ($0.000 authorized).
+
+## 4. Verification and Submission
+- Offline VVQL suite: `./scripts/test.sh`
+- Browser walkthrough: `.venv/bin/playwright install chromium && ./scripts/test.sh browser`
+- Standalone entry validation: `./scripts/entry.sh`
+- In-memory artifact contract: `../ple/.venv/bin/python scripts/artifact_contract.py`
+- Genuine `artifacts/` must be produced by `eval/run.py` and verified with `kit artifacts` before submission.

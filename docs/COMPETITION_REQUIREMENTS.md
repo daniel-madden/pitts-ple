@@ -1,16 +1,33 @@
 # Authority and limits
-Reviewed google-research/ple 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2, kit and eval READMEs, docs/{models,local-models,protocol,artifacts,rules}.md, sample layouts and evaluator source. The unchanged external sample_submissions/minimal is E0. PITTS copies its Apache-2.0 taskbridge and dependencies and modifies serve.py and submission.yaml.
 
-The kit requires a standalone entry, sponsored google-cloud model for final use, and official development exports. Rules list 29 development and 56 hidden tasks. Keep artifacts under 512 MiB and 10,000 files, no links or LFS. Keep repository including history under 1 GiB. Do not edit manifests. Run kit validate, check and artifacts separately. Local scores are previews.
+Verified on 2026-12-14 against all four authoritative sources:
+- `https://github.com/google-research/ple` at HEAD `5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2` (latest commit: *Add Gemini 4 Carbon, Neon, and Hydrogen to the Google-sponsored models*), including `kit/`, `eval/`, `docs/{models,local-models,protocol,artifacts,rules}.md`, and `sample_submissions/`.
+- `https://ple-bench.com/competition/guide`
+- `https://ple-bench.com/competition/agents`
+- `https://www.kaggle.com/competitions/physical-engineerings-last-exam`
 
-Kaggle competition page, ple-bench.com/competition/guide and ple-bench.com/agents.md returned HTTP proxy 403. No upstream AGENTS.md was present to preserve. Recheck before submission. The pinned rules defer dates and submission process to the site. Treat Jan 5 2027 23:59 UTC, Stage 2 sponsorship, two-model coverage, 2,000-word writeup, five rubric areas and cover/architecture/cost/failure figures as researcher-provided planning requirements pending confirmation.
+The unchanged external `sample_submissions/minimal` is baseline E0. Other official starter harnesses (`plan-verify`, `custom-openai`, `local-model`, `node-protocol`, `hermes-opus`, `pi-opus`, `agy-gemini`) are also available in `../ple/sample_submissions/` for reference. PITTS copies Google's Apache-2.0 `taskbridge.py` and dependencies and modifies `serve.py`, `pitts/engine.py`, and `submission.yaml`.
 
-## Qualification contract at pinned HEAD
-Kit checks submission.yaml, model settings, files, build, model connection, listen, smoke, MCP, optional cancellation and artifacts. A model stage may recur. Check stages have pass/warn/fail/skip outcomes. Inspect ready, untested and unready in the actual check.json even on exit 0. No-smoke cannot qualify. The kit does not reproduce production key scoping, submodule metadata, uncached builds, full grading or parallel evaluation. CLI from the pinned checkout supports uv run python -m kit build <entry> --rebuild and uv run python -m kit check <entry> --cancel-test --rebuild --work <private-directory>. Check can contact models and requires explicit authorization.
+## Official Competition & Submission Rules
+- **Working submission deadline**: January 5, 2027, at 23:59 UTC.
+- **Benchmark scope**: 29 public development tasks (gated Hugging Face dataset `google/physical-engineerings-last-exam`) and 56 hidden test tasks across Structural (10), Civil (18), Electrical (27), and Mechanical (30) engineering.
+- **Sponsored models (11 total in `5cf736f`)**: `google-cloud/gemini-4-argon`, `google-cloud/gemini-4-carbon`, `google-cloud/gemini-4-neon`, `google-cloud/gemini-4-hydrogen`, `google-cloud/gemini-3.8-flash`, `google-cloud/gemini-3.1-pro-preview`, `google-cloud/claude-opus-5-5`, `google-cloud/gpt-oss-120b`, `google-cloud/glm-5.2`, `google-cloud/gemma-4-26b`, `google-cloud/llama-4-maverick`. Entries must declare one of these `google-cloud/<id>` models in `submission.yaml` (no personal keys or self-hosted servers in final submissions).
+- **Entry layout**: Single Git commit containing `submission.yaml`, `serve.py`, any supporting harness code (`pitts/engine.py`, `taskbridge.py`, `requirements.txt`), an Apache-2.0 or MIT `LICENSE`, and `artifacts/` produced by `eval/run.py` on the 29 dev tasks.
+- **Kaggle Writeup**: One Writeup (≤ 2,000 words) covering all 5 Stage 1 rubric criteria, a Media Gallery cover image, 3 required figures (architecture diagram, score-vs-cost plot, failure breakdown on the 29 dev tasks), the GitHub repository URL under Project Links, and the 40-character commit SHA (`git rev-parse HEAD`) at the top.
+- **Repository & artifact limits**: Keep repository including full history under 1 GiB. Keep `artifacts/` under 512 MiB and 10,000 files, no symlinks or Git LFS. Do not create or edit `artifacts/` or `manifest.json` by hand.
 
-Google's Debian bookworm build allows 30 min, 2 GiB packed, 8 GiB unpacked, 8 GiB per file, 1,024 characters per filename/link target. The server gets read-only packaging, two CPUs, 4 GB memory, 512 processes and 1 GB each for home and tmp. Listen on PORT within 120 s. Six hours per development task. Pinned protocol v1 permits 16 MiB frames, 8 concurrent requests, 128 character IDs, 20 malformed frames before termination, 10 seconds cancellation grace, 120 s default and 600 s max command, 100,000 output bytes and 10,000,000 bytes per read/write/HTTP payload. Usage counts are whole numbers through 2^53−1.
+## Qualification Contract at Pinned HEAD (`5cf736f`)
+`kit check` runs: `submission.yaml`, `files`, `build`, `model`, `listen`, `smoke`, `mcp`, optional `cancel` (`--cancel-test`), and `artifacts`. Inspect `ready`, `untested`, and `unready` in `check.json` even on exit 0. `--no-smoke` cannot qualify. CLI from `../ple`:
+- `uv run python -m kit validate <entry>`
+- `uv run python -m kit build <entry> --rebuild`
+- `uv run python -m kit check <entry> --cancel-test --rebuild --work <private-directory>`
+- `uv run python eval/run.py <entry> --env-file <private-file> --tasks <id>`
 
-Refusal includes absent usable exports, archive in place of directory, LFS tracking, over 512 MiB or 10,000 files. Individual tasks score zero for links/submodules, LFS pointers, case collisions, unsafe paths, excessive nesting (>64), path bytes (>1,024), name bytes (>255), over 95 MiB per file, 2,000 deliverables or 256 MiB per task. Missing tasks warn and score zero. Empty required messages and inconsistent manifests warn. Exporter truncates final messages at 1 MiB, deleted paths at 256 KiB, omits >32 MiB trajectories and ignores >4 MiB manifests with warning. Only genuine exports can supply submission provenance.
+Container and protocol limits:
+- **Build (`install`)**: Clean `debian:bookworm` as root with internet, 30 min timeout; only `/opt/harness` is archived (≤ 2 GiB compressed, ≤ 8 GiB unpacked, ≤ 8 GiB per file, ≤ 1,024 chars filename/link target).
+- **Serve (`serve`)**: Read-only `/opt/harness`, uid 1000, 2 CPUs, 4 GB RAM, 512 processes, 1 GB writable `/tmp` and `$HOME`, listen on `0.0.0.0:$PORT` within 120 s, outbound traffic restricted to declared model endpoint via `HTTPS_PROXY`, 6 hours per dev task.
+- **Protocol v1**: UTF-8 JSON WebSocket frames ≤ 16 MiB, up to 8 concurrent requests, ≤ 128-char IDs, 20 malformed frames max, 10 s cancel grace, 120 s default / 600 s max `exec`, 100,000 output bytes, 10,000,000 bytes per read/write/HTTP payload, whole-number usage counts through $2^{53}-1$.
+- **Artifacts**: Refused if absent, archive instead of directory, LFS-tracked, > 512 MiB, or > 10,000 files. Per-task score 0 for symlinks/submodules, LFS pointers, case collisions, unsafe paths, nesting > 64, path > 1,024 B, name > 255 B, file > 95 MiB, > 2,000 deliverables, or > 256 MiB per task.
 
-## Workstation separation
-`./scripts/entry.sh` stages committed standalone sources in a new temporary Git repository, reports both source and staging commits and runs the pinned official configuration validator there. It requires the external checkout and its environment. It never writes artifacts. This source package cannot be used as a qualified submission. Keep official exports tied to their actual evaluated repository. On 2026-12-13 public PLE HEAD still matched the pin. Kaggle and ple-bench were unreachable. Treat January 5, 2027 at 23:59 UTC and the writeup checklist as planning information pending an independent check.
+## Standalone Source Staging
+`./scripts/entry.sh` stages committed standalone harness files (`serve.py`, `taskbridge.py`, `pitts/engine.py`, `requirements.txt`, `submission.yaml`, `LICENSE`) into a temporary Git repository and validates it with `kit validate`. It never writes `artifacts/` and is not itself a submission package; genuine official exports must come from `eval/run.py` on the evaluated commit.

@@ -1,14 +1,14 @@
 const $=q=>document.querySelector(q), el=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n}
-const titles=['Overview','Setup','Tasks and Runs','Results','Research','Submission','Test Lab']
+const titles=['Setup','Evaluation','Results','Test Lab','Submission']
 function show(i){
  $('output').textContent=''
- if(i===6)refreshVV()
+ if(i===3)refreshVV()
  document.querySelectorAll('section').forEach((n,j)=>n.hidden=i!==j)
  document.querySelectorAll('nav button').forEach((n,j)=>n.setAttribute('aria-current',i===j))
  $('h1').textContent=titles[i]
 }
 titles.forEach((t,i)=>{let b=el('button',t);b.onclick=()=>show(i);$('nav').append(b)})
-show(location.hash==="#research"?4:location.hash==="#competition"?2:0)
+show(0)
 async function api(path,data){
  const r=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Pitts':'1'},body:JSON.stringify(data)})
  if(!r.ok)throw Error((await r.json()).detail)
@@ -45,8 +45,8 @@ async function runs(){
  d.append(el('summary','Configuration and evidence'),el('pre',JSON.stringify(r,null,2)));a.append(d);return a
  }))
  if(!rows.length)$('#history').textContent='No runs yet.'
- $('#next').textContent=active?'Monitor job →':rows.length?'Review results →':'Try offline demonstration →'
- $('#next').onclick=()=>show(active||!rows.length?2:3)
+ $('#next').textContent=active?'Monitor evaluation →':rows.length?'Review results →':'Open evaluation →'
+ $('#next').onclick=()=>show(active||!rows.length?1:2)
 }
 function describe(r){return [r.kind,r.state,r.id.slice(0,8),new Date(r.started*1000).toLocaleString(),(r.seconds??Math.floor(Date.now()/1000-r.started))+' s',...r.events].join(' · ')}
 $('#demo').onclick=async()=>{await api('demo?limit='+Number($('#limit').value),{});await runs()}
@@ -115,7 +115,7 @@ async function submission(){
   lines.push(command.join(' '),...blocked)
   const button=$('#'+action)
   button.disabled=!!blocked.length
-  button.onclick=async()=>{await api('execute',{action});show(2);await runs()}
+  button.onclick=async()=>{await api('execute',{action});show(1);await runs()}
  }
  $('#kit').textContent=lines.join('\n')
 }
