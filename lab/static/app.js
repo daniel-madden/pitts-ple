@@ -8,7 +8,7 @@ function show(i){
  $('h1').textContent=titles[i]
 }
 titles.forEach((t,i)=>{let b=el('button',t);b.onclick=()=>show(i);$('nav').append(b)})
-show(location.hash==="#research"?4:location.hash==="#competition"?2:0)
+show(0)
 async function api(path,data){
  const r=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Pitts':'1'},body:JSON.stringify(data)})
  if(!r.ok)throw Error((await r.json()).detail)

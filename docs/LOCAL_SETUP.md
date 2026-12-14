@@ -16,5 +16,3 @@ Run configuration and artifacts checks in Submission. Review the results for the
 
 ## VVQL
 Run ./scripts/test.sh after setup. For browser tests install Chromium or run .venv/bin/playwright install chromium. Test Lab is the seventh tab. It remains usable without an upstream checkout. The optional Docker resource probe is CLI-only. See TESTING.md. For the in-memory artifact contract after upstream setup, use ../ple/.venv/bin/python scripts/artifact_contract.py with PLE_ROOT pointing to that checkout.
-
-The default view is now Engineering. Select Research to access Test Lab. To start engineering only run `PITTS_DISABLE_PLE=1 ./scripts/start.sh`. Local host access and setup for an already isolated inference server are described in [WORKSTATION.md](WORKSTATION.md). The offline draft URL after setup is http://127.0.0.1:8765/studio/assets/index.html .

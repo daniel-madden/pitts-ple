@@ -2,19 +2,15 @@
 
 **Proof-Informed Task Transformation System**
 
-A local engineering workspace for editable 3D projects, model-free calculations and verification research. Google’s Physical-Engineering’s Last Exam (PLE) is the first competition integration.
+An experimental, verification-driven autonomous engineering agent and research workstation for Google's Physical-Engineering's Last Exam (PLE).
 
 ## Run locally
 
 On Linux with Git, Python 3.12+ and uv, run `./scripts/setup.sh` then `./scripts/start.sh`. Open http://127.0.0.1:8765. See [local setup](docs/LOCAL_SETUP.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
-## Engineering workspace
-
-Start with the editable beam study or choose an example. Inspect geometry, assign nominal densities, check quantities and export a dimensioned drawing. See the [workstation guide](docs/WORKSTATION.md) for limitations and [screenshot](docs/evidence/workstation.png). Run `PITTS_DISABLE_PLE=1 ./scripts/start.sh` for the engineering-only distribution.
-
 ## Verification Lab
 
-Choose **Research**, then open **Test Lab** for VVQL. Run Quick smoke or select a reproducible PEQB scenario. Use `./scripts/test.sh` for the credential-free offline suite. See [Testing](docs/TESTING.md), [Qualification](docs/QUALIFICATION.md) and [Traceability](docs/TEST_TRACEABILITY.md). Internal results are separate from PLE measurements.
+Open **Test Lab** for VVQL. Run Quick smoke or select a reproducible PEQB scenario. Use `./scripts/test.sh` for the credential-free offline suite. See [Testing](docs/TESTING.md), [Qualification](docs/QUALIFICATION.md) and [Traceability](docs/TEST_TRACEABILITY.md). Internal results are separate from PLE measurements.
 
 ## Overview
 

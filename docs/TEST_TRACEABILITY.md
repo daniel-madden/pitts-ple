@@ -34,13 +34,3 @@ CORE | Ledger, bounded ranking, candidate bytes, checkpoint, linked restore, cli
 WS | task, result, exec, read_file, write_file, http, MCP, usage, log, done, error and cancel | test_endpoint, test_isolation, test_contract, test_faults, test_document_containment | H, see PLE_SIMULATOR.md for deviations
 KIT | Google submission, model, files, build, listen, smoke, MCP, cancel, artifact stages | kit validate/check/build/artifacts and internal Docker probe. See QUALIFICATION.md | critical, blocked before official runtime
 ART | G artifact file, task, total, link, path, encoding and collision controls | in-memory official review, sparse boundary, missing folder refusal | H, manifests, Git history and exporter provenance not qualified
-
-## Workstation slice
-| ID | Requirement and implementation | Evidence | Residual risk |
-|---|---|---|---|
-| CAD-1 | SI scene and EKPK in pitts/workstation.py | test_scene, test_pipe, test_formulas, test_examples | High. Simplified beam domain, no regulatory verification |
-| CAD-2 | Separate storage, strict HTTP guards and engineering-only launch | test_distribution with copied source, blocked socket connections and DNS, conflict check | Medium. No user authentication or pairing |
-| CAD-3 | Manual edits, units, layers, material, stale results, preview, revision reopen, drawings, CSV, PNG, STL, Markdown and JSON | test_workbench with Chromium and export parsing | High. Selected controls, no proof of arbitrary CAD interoperability |
-| CAD-4 | Workspace links, sample load, Test Lab and competition preservation | test_journey, minimal source kit validate | High. No successful official runtime |
-| CAD-5 | Model discovery, selection and constrained proposal | test_local_adapter with two HTTP doubles and locked-layer rejection | High. No real model experiments |
-| CAD-6 | Browser draft and transfer | test_workbench with 390 px, touch tap, network offline and reload | Medium. Physical devices and OS installation unverified |
