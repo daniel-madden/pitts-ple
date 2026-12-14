@@ -36,6 +36,24 @@ See [local setup](docs/LOCAL_SETUP.md), [competition requirements](docs/COMPETIT
 
 The standalone competition harness (`serve.py`, `taskbridge.py`, `pitts/engine.py`, `requirements.txt`, `submission.yaml`) runs independently of `lab/`.
 
+## App screenshots
+
+Try this walkthrough without credentials or paid inference. The examples use scripted responses and produce no official PLE scores.
+
+![Evaluation form with the synthetic repair study selected and one trial per arm](docs/evidence/evaluation-design.png)
+
+*In **Evaluation**, choose **Register and run synthetic pair** to compare the same three cistern cases with and without a repair attempt.*
+
+![Results table showing the conversion case improving from 0 to 1, the resistant case staying at 0 and the correct case staying at 1](docs/evidence/experiment-results.png)
+
+*In **Results**, expand **Paired task differences** to see where the repair helped. It fixed the unit conversion, left the resistant case unresolved and preserved the correct answer.*
+
+![Test Lab showing seven passed tests with Quick smoke selected and official runtime unverified](docs/evidence/test-lab-quick.png)
+
+*In **Test Lab**, select **Quick smoke** and click **Run selection**. All seven checks passed in this run. The coverage figures apply only to those checks.*
+
+See [the reproducible research workflow](docs/RESEARCH_EVIDENCE.md) for the paired synthetic demonstration, controlled development plans, evidence archives and limitations.
+
 ## Verification
 
 ```bash
@@ -67,5 +85,3 @@ The standalone competition harness (`serve.py`, `taskbridge.py`, `pitts/engine.p
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
-
-See [the reproducible research workflow](docs/RESEARCH_EVIDENCE.md) for the paired synthetic demonstration, controlled development plans, evidence archives and limitations.
