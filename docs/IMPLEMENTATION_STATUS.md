@@ -1,34 +1,34 @@
 # Implementation status
 
-## Implemented and tested
-- Linux install, one-command FastAPI startup, host checks, SQLite history and local browser mutation guards.
-- Chromium journeys with temporary storage across seven views, including configuration, blocked preflight, task discovery, demo cancellation, refresh during correction, evidence notes and kit validation.
-- Pinned official configuration validation for minimal and PITTS. Official artifact review refused the missing folder (0/29). No benchmark scores.
-- Offline tests for candidate identity, verification, bounded correction, actual byte preservation, malformed responses, protocol completion and cancellation using Google's taskbridge with a mock model, authorization denial, result parsing fixtures and Pareto ties.
+## Competition recovery (2026-12-14)
+- General-purpose CAD/engineering workstation from PR #3 (`898ae0d`) preserved on `archive/engineering-workstation` and removed from the active competition branch (`codex/competition-recovery`).
+- Local competition UI streamlined to the five required destinations: **Setup**, **Evaluation**, **Results**, **Test Lab**, and **Submission**.
+- CachyOS/Linux launch workflow updated in `scripts/start.sh` (fast-forward update check with offline fallback, frozen dependency sync, automatic browser open).
+- Standalone competition harness (`serve.py`, `taskbridge.py`, `pitts/engine.py`, `requirements.txt`, `submission.yaml`) remains independent of `lab/` and storage.
 
-## Implemented but unverified with live services
-- HF dataset auth-check, local structured tool probes, model-driven checkpoint repairs, MCP, container runtime and cancellation, evaluation, regrading and official exports.
-- Matched charts, local CSV and Markdown exports require real runs for scientific validation. GitHub Actions runs offline checks and public kit configuration validation. Remote CI outcome unknown at authoring.
+## Implemented and verified
+- **Official configuration & standalone staging**: `scripts/upstream.sh` and `scripts/entry.sh` both pass `kit validate` against pinned `google-research/ple` (`5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2`).
+- **Official Docker container build**: `uv run --offline python -m kit build ../pitts-ple` succeeded on Docker 29.10.0 (`bundle 115 MiB, built in 62 s; serve image plebench-serve:b36a4c7a32c8ecf2`).
+- **Official protocol & artifact contract**: `tests/support/protocol.py` is byte-identical to `../ple/kit/protocol.py`. `scripts/artifact_contract.py` passed. `kit artifacts ../pitts-ple` correctly refused absent `artifacts/` (0/29 dev tasks usable).
+- **Harbor**: `harbor==0.20.0` with `websockets` installed and verified.
+- **Official starter harness review**: Inspected `../ple/sample_submissions/` (`minimal`, `plan-verify`, `custom-openai`, `local-model`, `node-protocol`, `agy-gemini`, `hermes-opus`, `pi-opus`). `minimal` is baseline E0; `plan-verify` adds planner/worker/verifier roles with time-share budgets; `custom-openai` / `local-model` adds `edit_file`, dynamic MCP discovery (`mcp_find`/`mcp_call`), streaming, thinking-block preservation, and context compaction.
+- **Internal VVQL & browser checks**: Offline VVQL suite (112/112 cases) and Chromium journey across all five destinations (`test_browser.py::test_journey`) passed with $0.000 spend.
 
-## Not implemented
-- Metered inference from Lab. Personal and sponsored profiles are descriptive for CLI use only. The application enforces zero spend. No automatic billing estimates, cost plot without pricing evidence, complete writeup or cover generation.
-- General engineering verification and automatic preservation across arbitrary deliverables. Core checks one declared JSON object or a linked JSON and CSV pair. PEQB uses independent synthetic balance checks. No staged E1–E6 ablation suite.
-- Detailed provider telemetry, automatic discovery of active container stages, guaranteed Docker cleanup after crashes, and automatic submission.
+## External blockers for Stage A / Stage B (first real experiment)
+The executable official workflow is ready, but the first real development-task run cannot execute inside this remote VM because:
+1. **`HF_TOKEN` is unset** — the researcher's Hugging Face read token for the gated dataset `google/physical-engineerings-last-exam` is not configured in this environment.
+2. **No authorized inference or judge endpoint is configured** — `MODEL_PROXY_URL`, `MODEL_PROXY_KEY`, `MODEL_API_KEY`, `JUDGE_BASE_URL`, `JUDGE_API_KEY`, and `PITTS_FREE_LOCAL` are all unset, and authorized paid spend is **$0.000**.
 
-## External blockers
-- Docker responded. Harbor 0.20.0 with websockets installed under /workspace/bin. No authorized agent/judge gates or gated dataset token available. No real evaluation, paid inference or successful sponsored runtime check performed. No official artifacts generated.
-- Recheck unavailable competition web sources before submission. See COMPETITION_REQUIREMENTS.md.
+## Next measured experiment (on researcher's CachyOS host)
+1. **Prerequisites on CachyOS**:
+   - Ensure Docker is running (`sudo systemctl enable --now docker`) and Harbor is installed (`uv tool install harbor==0.20.0 --with websockets`).
+   - Run `./scripts/upstream.sh`.
+   - Export `HF_TOKEN` (or verify in **Setup**) and configure either:
+     - a trusted self-hosted OpenAI-compatible model/judge server bound to `0.0.0.0` (`PITTS_FREE_LOCAL=yes`, `MODEL_API_KEY`, `JUDGE_API_KEY`), or
+     - an explicitly authorized `kit/model_proxy/start.sh` (`MODEL_PROXY_URL`, `MODEL_PROXY_KEY`) in a private `local.env` outside the repository.
+2. **Stage A (Baseline E0)**: Run `kit check ../ple/sample_submissions/minimal --cancel-test` then `eval/run.py ../ple/sample_submissions/minimal --tasks engineers-estimate-check --trials 1 --no-export` (or another representative dev task).
+3. **Stage B (Matched PITTS)**: Run `kit check ../pitts-ple --cancel-test` then `eval/run.py ../pitts-ple --tasks engineers-estimate-check --trials 1 --no-export` with identical model, judge, task, and budget.
+4. Record actual task score, rubric results, deliverables, runtime, model/tool calls, token usage, errors, and failed constraints before modifying harness architecture.
 
-VVQL baseline and original gaps are recorded in TEST_TRACEABILITY.md. New test dependencies are confined to the development group.
-
-VVQL foundation — 21 tests passed after correcting reviewed-as-resolved evidence, stale or duplicate ledgers, and ambiguous/nonfinite JSON. For identical obligations prefer a strict subset of failed hard conditions before considering soft failures. Preserve ties and incomparable alternatives by retaining the original. This policy makes no continuous-objective optimality claim.
-VVQL simulator passed WebSocket, scripted HTTP, actual MCP bridge, JSON regression and cancellation checks. SDK retries disabled to avoid multiplying the five application backoffs.
-PEQB version 1 — 17 scripted families executed through the bridge and separate oracle controls exercised across three seeds per family.
-VVQL resilience — 18 targeted security and resilience tests passed. Docker probe confirmed read-only root, writable tmpfs, completion and cancellation. CPU, memory and PID ceiling enforcement remains unverified.
-VVQL Test Lab added alongside all six views. Isolated runner, browser replay and cancellation, coverage reporting and 14 targeted mutants tested locally.
-Official integration checks — 99 qualification cases passed. In-memory artifact inventory controls passed against pinned kit.artifacts.review. Real kit check halted at model settings. Docker builder failed at dependency download, curl exit 22.
-Added optional task-local JSON/CSV preservation and hash checks, partial restore fault tests, and a matched scripted repair intervention. This supersedes the original single-file limit only for the specified pair.
-
-## VVQL qualification
-The optional extended profile covers all registered test modules including Chromium. The short stress profile sampled 25 repeated sessions. Changes to the CI matrix separate offline, browser and official verification. See QUALIFICATION.md for measured coverage and open risks.
-The clean 60e814d qualification run passed 113/113 selected internal tests. See QUALIFICATION.md and docs/evidence for results. The subsequent status display change passed a separate browser walkthrough.
+## Historical VVQL notes
+VVQL foundation (21 tests), simulator (WebSocket/HTTP/MCP/cancellation), PEQB v1 (17 scripted families), resilience (18 security/fault tests), and 14 targeted mutants remain intact. No official benchmark scores or `artifacts/` exist yet.

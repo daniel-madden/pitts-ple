@@ -29,3 +29,11 @@ Coverage counts Python application and harness source, including child harness d
 
 ## Remaining risks
 The matrix includes partial controls. No exhaustive GUI, accessibility, fault-stage, protocol permutation or statistical significance qualification. Deadline handling, failed restoration, provider retries and service shutdown require further testing under real constraints. No semantic guarantee for arbitrary engineering deliverables. The adverse scenarios cover selected scripted actions, not all possible model behavior. No comparison between different real models. Additional steps before submission include an authorized model smoke test, a genuine one-task baseline, representative matched development runs, official exports and validation, and independent review of the current rules and writeup.
+
+## Competition recovery update · 2026-12-14
+- Archived PR #3 CAD workstation on `archive/engineering-workstation` and recovered competition-focused codebase on `codex/competition-recovery` with five UI destinations (Setup, Evaluation, Results, Test Lab, Submission).
+- Authoritative web sources (`google-research/ple` at `5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2`, `ple-bench.com/competition/guide`, `ple-bench.com/competition/agents`, and Kaggle competition page) verified live.
+- Official Docker bundle build (`uv run --offline python -m kit build ../pitts-ple`) succeeded on Docker 29.10.0 (`bundle 115 MiB, built in 62 s; serve image plebench-serve:b36a4c7a32c8ecf2`).
+- Harbor `0.20.0` with `websockets` installed; `./scripts/entry.sh` standalone validation and `scripts/artifact_contract.py` passed; `kit artifacts` refused absent `artifacts/` (0/29).
+- Q5–Q7 remain unmet because `HF_TOKEN` and an authorized model/judge endpoint are not configured in this environment ($0.000 paid spend).
+
