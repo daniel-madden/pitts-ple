@@ -32,3 +32,9 @@ The executable official workflow is ready, but the first real development-task r
 
 ## Historical VVQL notes
 VVQL foundation (21 tests), simulator (WebSocket/HTTP/MCP/cancellation), PEQB v1 (17 scripted families), resilience (18 security/fault tests), and 14 targeted mutants remain intact. No official benchmark scores or `artifacts/` exist yet.
+
+## Research evidence supplement · 2026-12-14
+
+[PR 5](https://github.com/daniel-madden/pitts-ple/pull/5) adds sealed terminal records, registered comparisons, a paired scripted control, linked synthetic replay, separate human observations, scoped exports, rubric links and official artifact provenance summaries. See [workflow](RESEARCH_EVIDENCE.md) and [qualification](QUALIFICATION.md). The public competition entry is unchanged.
+
+The new environment has Harbor 0.20.0 under /workspace/bin. Add this directory to PATH for this instance. Dataset verification, authorized unmetered gates and sponsored runtime settings are absent. Current rules pages need rechecking. The UI never asserts submission eligibility. Live development replay, billed-cost plots and automatically collected engineering reasoning from official tasks remain unavailable. Research archives deliberately omit private prose. No automatic Kaggle submission.

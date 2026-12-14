@@ -76,6 +76,8 @@ def public(items, runs):
             {
                 "id": key,
                 "summary": entry["summary"],
+                "resources": entry.get("resources"),
+                "token_frontier": entry.get("token_frontier"),
                 "blockers": entry["blockers"],
                 "runs": entry["runs"],
             }
@@ -142,6 +144,7 @@ def public(items, runs):
                 "billed_usd",
                 "environment",
                 "check",
+                "artifacts",
             )
         }
         for r in runs
@@ -166,7 +169,7 @@ def public(items, runs):
         ),
         ("results", results),
         ("provenance", provenance),
-        ("validation-results", [r for r in provenance if r["check"]]),
+        ("validation-results", [r for r in provenance if r["check"] or r["artifacts"]]),
     ]:
         if obj:
             files[name + ".json"] = json.dumps(

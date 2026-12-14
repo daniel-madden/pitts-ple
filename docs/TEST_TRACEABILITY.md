@@ -34,3 +34,13 @@ CORE | Ledger, bounded ranking, candidate bytes, checkpoint, linked restore, cli
 WS | task, result, exec, read_file, write_file, http, MCP, usage, log, done, error and cancel | test_endpoint, test_isolation, test_contract, test_faults, test_document_containment | H, see PLE_SIMULATOR.md for deviations
 KIT | Google submission, model, files, build, listen, smoke, MCP, cancel, artifact stages | kit validate/check/build/artifacts and internal Docker probe. See QUALIFICATION.md | critical, blocked before official runtime
 ART | G artifact file, task, total, link, path, encoding and collision controls | in-memory official review, sparse boundary, missing folder refusal | H, manifests, Git history and exporter provenance not qualified
+
+## Competition evidence supplement
+
+| Risk | Implementation | Executable evidence |
+| --- | --- | --- |
+| Critical · changed record or ambiguous evaluator result | lab/storage.py, lab/research.py | test_research.py test_seal, test_ambiguous_results |
+| High · failed or incompatible trial omitted from a comparison | lab/evidence.py, lab/evaluation.py | test_evidence.py test_real_gates, test_roundtrip |
+| High · restricted content in research packages or overwritten study | lab/package.py and SQLite | test_roundtrip verifies checksum, anti-replacement, redaction and linked replay |
+| High · stale manifest accepted as current | lab/evaluation.py, lab/submission.py | test_artifact_provenance uses metadata in memory only. Genuine kit review rejected absent artifacts. |
+| Medium · inaccessible experiment controls | lab/static/evidence.js | test_browser.py test_journey exercises synthetic registration, differences, export, replay and word-count warning |

@@ -79,7 +79,7 @@ function entry(item,info){
   if(m){
     const n=x=>x.toFixed(4)
     box.append(el('p',d.arms[0]+' '+n(m.baseline)+' → '+d.arms[1]+' '+n(m.candidate)+' · Δ '+n(m.delta)+' · relative '+(m.relative_percent===null?'undefined':n(m.relative_percent)+'%')))
-    box.append(el('small',m.tasks+' tasks × '+m.trials+' trials · '+m.pairs+' pairs · trial Δ sample SD '+(m.trial_delta_sample_sd??'unavailable')))
+    box.append(el('small',m.tasks+' tasks × '+m.trials+(m.trials===1?' trial · ':' trials · ')+m.pairs+' pairs · trial Δ sample SD '+(m.trial_delta_sample_sd??'unavailable')))
     const table=el('table','')
     for(const row of [['Trial','Task','Base','Candidate','Δ'],...item.paired.map(p=>[p.trial,p.task,n(p.baseline),n(p.candidate),n(p.delta)])]){
       const tr=table.insertRow()
@@ -89,6 +89,14 @@ function entry(item,info){
   }else box.append(el('p','Comparison withheld · '+item.blockers.join(' · ')))
   const detail=x=>el('pre',JSON.stringify(x,null,2))
   box.append(fold('Registered design and provenance',detail(d)),fold('Task evidence and measurements',detail(item.samples)))
+  if(item.resources){
+    const details=el('div','')
+    for(const r of item.resources){
+      details.append(el('p',r.arm+' · '+r.tasks+' observations · summed task seconds '+(r.task_seconds?.toFixed(5)??'unknown')+' · input + output tokens '+(r.reported_tokens??'unknown')))
+    }
+    details.append(el('p','Nondominated on score and reported tokens · '+(item.token_frontier?.join(', ')??'insufficient token evidence')+'. Dollar comparison unavailable.'))
+    box.append(fold('Computational budget',details))
+  }
   if(item.runs.length){
     box.append(fold('Claims and case studies · '+item.reviews.length,detail(item.reviews)),fold('Add research observation',reviewForm(item,info)))
     const replay=el('button','Reproduce experiment')

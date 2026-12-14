@@ -37,3 +37,11 @@ The matrix includes partial controls. No exhaustive GUI, accessibility, fault-st
 - Harbor `0.20.0` with `websockets` installed; `./scripts/entry.sh` standalone validation and `scripts/artifact_contract.py` passed; `kit artifacts` refused absent `artifacts/` (0/29).
 - Q5–Q7 remain unmet because `HF_TOKEN` and an authorized model/judge endpoint are not configured in this environment ($0.000 paid spend).
 
+
+## Competition evidence supplement · 2026-12-14
+
+Started at 7611fc27e94f002f11f79efc014a210ff1796534 with 112/112 passing offline. After the research changes, offline passed 119/119. Qualification including Chromium passed 120/120, zero skips. These are overlapping suites. Linux qualification worker measured 48.95 seconds wall, 8.79 seconds CPU and 295,628 KiB peak worker RSS excluding child processes. The browser walkthrough also passed separately after a label edit.
+
+Project-owned Python statement coverage was 1,460/1,534 (95.18%) and branch coverage 505/572 (88.29%). Vendored taskbridge was separate at 263/555 statements and 63/178 branches. Statement coverage was 99.40% for pitts/engine.py, 99.16% for lab/evidence.py, 90.19% for serve.py and 87.55% for lab/evaluation.py. The latter two miss the individual 95% target. JavaScript and real container execution are outside those coverage figures. All 14 existing targeted mutants were detected. The mutation set does not cover every new check.
+
+The app executed genuine pinned kit validation (exit 0) and artifact review (exit 1, missing folder, 0/29 usable). The standalone entry validated and the upstream artifact API boundary script passed. The clean-environment cancellation check stopped at model settings because MODEL_PROXY_URL and MODEL_PROXY_KEY were absent. No live task, runtime qualification, artifact generation or paid inference. The selected scripted cistern results are documented in [the research guide](RESEARCH_EVIDENCE.md).

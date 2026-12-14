@@ -128,7 +128,14 @@ def test_real_gates(tmp_path, monkeypatch):
             }
         )
     assert e.compare(d, rows)["summary"]["delta"] == 0
+    assert e.compare(d, rows)["token_frontier"] is None
+    for r, t in zip(rows, (8, 7), strict=True):
+        r["measurement"]["tasks"]["a"].update(
+            tokens={"input": t, "output": 1}, seconds=1
+        )
+    assert e.compare(d, rows)["token_frontier"] == ["PITTS"]
     for field, value in [
+        ("score", 1),
         ("agent", "other"),
         ("judge", "other"),
         ("revision", None),
@@ -149,3 +156,125 @@ def test_real_gates(tmp_path, monkeypatch):
     assert not e.compare(d, rows[:1])["summary"]
     assert not e.compare(d, rows * 2)["summary"]
     assert c.post("/api/evidence/launch/" + d["id"]).status_code == 409
+
+
+def test_artifact_provenance():
+    # Metadata in memory only, never export or write a mock manifest.
+    tasks = [
+        {
+            "id": str(i),
+            "bytes": 45,
+            "files": 1,
+            "status": "ok",
+            "warnings": [],
+            "edited": False,
+        }
+        for i in range(29)
+    ]
+    known = {r["id"] for r in tasks}
+    provenance = {"manifest": "ok", "harness": "same", "dev_set": "same", "edited": []}
+    receipt = {
+        "format": 1,
+        "tasks": tasks,
+        "accepted": True,
+        "unreadable": False,
+        "problems": [],
+        "warnings": [],
+        "provenance": provenance,
+    }
+    assert "matching receipt" in e.ev.artifact_summary(receipt, known)["assessment"]
+    for field, value in [
+        ("harness", "changed"),
+        ("manifest", "missing"),
+        ("dev_set", "other"),
+        ("edited", ["file"]),
+    ]:
+        r = e.ev.artifact_summary(
+            {**receipt, "provenance": {**provenance, field: value}}, known
+        )
+        assert "unresolved" in r["assessment"] and r["accepted"]
+    tasks[0].update(status="missing", warnings=["test-only-canary"])
+    r = e.ev.artifact_summary(receipt, known)
+    assert r["assessment"].startswith("28/29") and "test-only-canary" not in str(r)
+    with pytest.raises(ValueError):
+        e.ev.artifact_summary(receipt, set())
+
+
+def test_drift_and_missing_exports(tmp_path, monkeypatch):
+    c = client(tmp_path, monkeypatch)
+    api = "/api/evidence"
+    assert c.get(api + "/package/all").status_code == 409
+    assert c.get(api + "/package/unknown").status_code == 404
+    assert c.post(api + "/launch/unknown").status_code == 404
+    assert (
+        c.post(api + "/design", json={**SPEC, "mode": "development"}).status_code == 422
+    )
+    d = c.post(api + "/design", json=SPEC).json()
+    assert c.get(api).json()["items"][0]["blockers"][0] == "No executions"
+    with pytest.raises(e.HTTPException):
+        e.ev.plan(e.ev.Plan(experiment=d["id"]))
+    monkeypatch.setattr(
+        jobs, "sources", lambda: {**d["environment"], "synthetic": "modified"}
+    )
+    failed = c.post(api + "/launch/" + d["id"])
+    assert failed.status_code == 409 and "synthetic changed" in failed.text
+    assert not storage.records("run")
+
+
+def test_interrupted_development(tmp_path, monkeypatch):
+    c = client(tmp_path, monkeypatch)
+    monkeypatch.setattr(e.ev, "catalog", lambda: {"tasks": {"a": "Civil"}})
+    monkeypatch.setattr(e.ev, "plan", lambda p: ([], []))
+    monkeypatch.setattr(e.ev, "pinned", lambda: True)
+    models = {"agent": "agent", "judge": "judge"}
+    storage.save("settings", "local", models)
+    d = e.register(
+        e.Design(
+            **{**SPEC, "trials": 1, "mode": "development", "plan": {"tasks": ["a"]}}
+        )
+    )
+    plan = e.ev.Plan(experiment=d["id"], tasks=["a"])
+    run_id = "a" * 32
+    cfg = {**plan.model_dump(), "models": models, "design_digest": d["digest"]}
+    storage.save(
+        "run",
+        run_id,
+        {
+            "id": run_id,
+            "state": "interrupted",
+            "started": 2,
+            "commit": d["commit"],
+            "config": cfg,
+            "environment": d["environment"],
+            "upstream": d["upstream"],
+        },
+    )
+    with pytest.raises(e.HTTPException, match="exhausted"):
+        e.guard(plan, models)
+    item = c.get("/api/evidence").json()["items"][0]
+    assert "No measurement" in item["blockers"] and not item["summary"]
+    r = c.post(
+        "/api/evidence/review",
+        json={
+            "experiment": d["id"],
+            "run": run_id,
+            "task": "a",
+            "category": e.RUBRIC[0],
+            "observation": "Inconclusive",
+            "contrary": "unknown",
+            "limitations": "No result",
+            "assessment": "demonstrated within scope",
+        },
+    )
+    assert r.status_code == 409
+    reply = c.post("/api/evidence/reproduce/" + d["id"])
+    assert reply.status_code == 409 and "dataset" in reply.text
+    monkeypatch.setattr(e.ev, "pinned", lambda: False)
+    storage.save("settings", "local", {**models, "judge": "changed"})
+    assert len(e.drift(d)) == 2
+    assert len(storage.records("run")) == 1
+    with zipfile.ZipFile(
+        io.BytesIO(c.get("/api/evidence/package/all").content)
+    ) as archive:
+        assert b"interrupted" in archive.read("results.json")
+        assert "comparisons.csv" not in archive.namelist()

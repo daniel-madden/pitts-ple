@@ -16,7 +16,7 @@ from . import jobs
 from . import storage as s
 from .environment import command
 from .fixture import cistern
-from .research import RUBRIC
+from .research import RUBRIC, frontier
 
 router = APIRouter(prefix="/api/evidence")
 Text = Annotated[
@@ -324,9 +324,14 @@ def compare(spec, rows):
         ):
             reasons.append("Model configuration or budget mismatch")
         m = row.get("measurement")
-        if not m or m.get("score") is None:
-            reasons.append("Unmeasured run")
+        if not m:
+            reasons.append("No measurement")
             continue
+        values = [t["score"] for t in m["tasks"].values()]
+        if not values or None in values or m.get("score") is None:
+            reasons.append("Unmeasured run")
+        elif abs(statistics.mean(values) - m["score"]) > 1.01e-6:
+            reasons.append("Inconsistent aggregate")
         if (
             m["agent"] != "openai-compatible/" + spec["models"]["agent"]
             or m["judge"] != spec["models"]["judge"]
@@ -397,6 +402,33 @@ def compare(spec, rows):
         if len(by_trial) > 1
         else None,
     }
+    resources = []
+    for arm in spec["arms"]:
+        tasks = [
+            t
+            for sample in samples
+            if sample["arm"] == arm
+            for t in sample["tasks"].values()
+        ]
+        usage = [t.get("tokens") or {} for t in tasks]
+        elapsed = [t.get("seconds") for t in tasks]
+        resources.append(
+            {
+                "arm": arm,
+                "score": statistics.mean(t["score"] for t in tasks),
+                "tasks": len(tasks),
+                "task_seconds": sum(elapsed) if None not in elapsed else None,
+                "reported_tokens": sum(u["input"] + u["output"] for u in usage)
+                if all("input" in u and "output" in u for u in usage)
+                else None,
+            }
+        )
+    result["resources"] = resources
+    result["token_frontier"] = (
+        frontier([(v["arm"], v["score"], v["reported_tokens"]) for v in resources])
+        if all(v["reported_tokens"] is not None for v in resources)
+        else None
+    )
     return result
 
 

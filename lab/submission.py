@@ -99,6 +99,17 @@ def status():
             and r["config"].get("clean")
             and r["state"] in ("complete", "failed")
         ):
+            if r.get("artifacts"):
+                receipt = r["artifacts"]
+                checks["Artifact provenance"] = (
+                    receipt["assessment"]
+                    + " · harness "
+                    + receipt["harness"]
+                    + " · dataset "
+                    + receipt["dev_set"]
+                    + " · warnings "
+                    + str(receipt["warnings"])
+                )
             checks[r["config"]["action"]] = (
                 r["state"] + " · exit " + str(r.get("exit", "unknown"))
             )
